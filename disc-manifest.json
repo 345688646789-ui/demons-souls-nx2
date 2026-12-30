@@ -1,0 +1,20 @@
+{
+  "title": "Demon's Souls",
+  "region": "Europe",
+  "title_id": "BLES00932",
+  "version": "01.00",
+  "files": {
+    "EBOOT.BIN": {
+      "size": 28225480,
+      "sha256": "0245165fd097c0135f8da1007ec0d2fcc0b1de1305946b619457d9dc06a80a2c"
+    },
+    "EBOOT.elf": {
+      "size": 28223048,
+      "sha256": "ad67e0b852faa2b459a2344f80dbae21ce3c92263ebea67c643231c653e30ed3"
+    },
+    "PARAM.SFO": {
+      "size": 1008,
+      "sha256": "00bf7171fde35853bb1dbac91d131ce21682a724b27fa7004753c39bc645b299"
+    }
+  }
+}

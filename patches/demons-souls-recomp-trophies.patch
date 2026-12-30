@@ -1,0 +1,75 @@
+diff --git a/project/ds_trophies.cpp b/project/ds_trophies.cpp
+index b7032cd..33915b4 100644
+--- a/project/ds_trophies.cpp
++++ b/project/ds_trophies.cpp
+@@ -58,6 +58,10 @@ OvImage g_ov[DS_OV_COUNT];
+ extern "C" void ds_overlay_image(int owner, const void* rgba, int w, int h, float cx, float bottom, float height)
+ {
+     if (owner < 0 || owner >= DS_OV_COUNT) return;
++#if defined(__SWITCH__)
++    /* Switch 2: never submit a trophy image to, or clear, the shared Vulkan overlay. */
++    if (owner == DS_OV_TROPHY) return;
++#endif
+     Hold l(g_ov_mu);
+     OvImage& o = g_ov[owner];
+     if (!rgba || w <= 0 || h <= 0) { o.px.clear(); o.w = o.h = 0; }
+@@ -444,6 +448,11 @@ void show(const std::string& comm, int id)
+         t = find_trophy(id);
+     }
+     if (!t) { fprintf(stderr, "[trophy] #%d is not in the archive\n", id); return; }
++#if defined(__SWITCH__)
++    fprintf(stderr, "[trophy] popup: #%d %s (%s)\n", id, t->name.c_str(), grade_name(t->grade));
++    fprintf(stderr, "[trophy] popup rendering disabled on Switch 2 (log only)\n");
++    return;
++#endif
+     int W = 0, H = 0;
+     const std::vector<unsigned char> img = compose(*t, W, H);
+     if (W > 2048 || H > 512) return;
+@@ -477,6 +486,14 @@ void worker()
+ 
+ void enqueue(const char* comm, int id)
+ {
++#if defined(__SWITCH__)
++    try {
++        show(comm ? std::string(comm) : std::string(), id);
++    } catch (...) {
++        fprintf(stderr, "[trophy] could not log test popup #%d\n", id);
++    }
++    return;
++#endif
+     if (!popup_on()) return;
+     {
+         Hold l(g_q_mu);
+@@ -508,9 +525,32 @@ void maybe_platinum(const char* comm)
+ 
+ void on_unlock(const char* comm, int id)   // the runtime's hook, on the thread that unlocked it
+ {
++#if defined(__SWITCH__)
++    /* The HLE has already saved the unlock. Log only: no popup worker and no Vulkan work. */
++    try {
++        const bool loaded = load_set(comm);
++        {
++            Hold l(g_set_mu);
++            const Trophy* t = loaded ? find_trophy(id) : nullptr;
++            if (t)
++                fprintf(stderr, "[trophy] popup: #%d %s (%s)\n", id, t->name.c_str(), grade_name(t->grade));
++            else
++                fprintf(stderr, "[trophy] popup: #%d Trophy unlocked\n", id);
++        }
++        fprintf(stderr, "[trophy] popup rendering disabled on Switch 2 (log only)\n");
++    } catch (...) {
++        fprintf(stderr, "[trophy] popup: #%d Trophy unlocked\n", id);
++    }
++    try {
++        maybe_platinum(comm);
++    } catch (...) {
++        fprintf(stderr, "[trophy] Platinum check failed after #%d\n", id);
++    }
++#else
+     enqueue(comm, id);
+     load_set(comm);
+     maybe_platinum(comm);
++#endif
+ }
+ 
+ void test_thread(std::string spec)

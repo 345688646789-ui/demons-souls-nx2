@@ -1,0 +1,69 @@
+# Game files, dumps and keys (never commit)
+input/
+game/
+PS3_GAME/
+dump/
+dumps/
+local/
+romfs/
+keys/
+*.elf
+*.ELF
+*.BIN
+*.bin
+*.self
+*.SELF
+*.sfo
+*.SFO
+*.iso
+*.pkg
+*.rap
+*.edat
+*.sdat
+*.keys
+self_keys.txt
+
+# Code generated from the game
+lifted/
+generated/
+recompiled/
+work/
+spu_gen/
+ppu_recomp_*.cpp
+spu_recomp.c
+spu_fx_gen.inc
+
+# Builds and binaries
+build*/
+out/
+glslang-hlsl-libs/
+*.nro
+*.nro.xz
+*.nro.xz.part*
+*.nro.*
+*.nsp
+*.nacp
+*.o
+*.a
+*.so
+*.dylib
+
+# Dependencies
+deps/
+
+# Logs, saves, caches
+*.log
+cache/
+spirv/
+saves/
+
+# Icons and artwork
+assets/
+*.jpg
+*.jpeg
+*.png
+
+# OS / editor
+.DS_Store
+__pycache__/
+*.pyc

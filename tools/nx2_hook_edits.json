@@ -1,0 +1,3175 @@
+{
+ "recompiled/ppu_recomp_012.cpp": {
+  "before": "69f59a360ebfe490a64ca1df119436dc1fd2d076bba8becdcccdb0227f714a55",
+  "after": "55ee47d774df2af2e1a966c16281f323ef5e5fb2b3296a6075f31df0f6741860",
+  "edits": [
+   {
+    "index": 8776,
+    "count": 1,
+    "insert": [
+     "\n",
+     "/* desnx heap fast lock, BLES00932 func_00033AF0 / func_000353A8 */\n",
+     "extern \"C\" int ps3_lwmutex_lock_direct(ppu_context* ctx, uint32_t lwm);\n",
+     "extern \"C\" int ps3_lwmutex_unlock_direct(ppu_context* ctx, uint32_t lwm);\n",
+     "static inline uint32_t desnx_be32(uint32_t ea)\n",
+     "{\n",
+     "    const uint8_t* p = vm_base + ea;\n",
+     "    return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | (uint32_t)p[3];\n",
+     "}\n",
+     "static inline int desnx_heap_lock_known(uint32_t lk)\n",
+     "{\n",
+     "    const uint32_t vt = desnx_be32(lk);\n",
+     "    return desnx_be32(desnx_be32(vt + 0xC)) == 0x00A67F58u && desnx_be32(desnx_be32(vt + 0x14)) == 0x00A67D40u;\n",
+     "}\n",
+     "static void func_00033AF0_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "aa7165d0e96a476164d21e2441950e46315d31ab71bc368702cbefc60df53df1"
+   },
+   {
+    "index": 8836,
+    "count": 0,
+    "insert": [
+     "void func_00033AF0(ppu_context* ctx) {\n",
+     "    PPU_MM_SNAP\n",
+     "    const uint32_t heap = (uint32_t)ctx->gpr[3], lk = heap + 0x40;\n",
+     "    if (!desnx_heap_lock_known(lk)) { func_00033AF0_lifted(ctx); return; }\n",
+     "    if (ps3_lwmutex_lock_direct(ctx, lk + 8) != 0) { func_00033AF0_lifted(ctx); return; }\n",
+     "    const uint32_t size = (uint32_t)ctx->gpr[4], align = (uint32_t)ctx->gpr[5];\n",
+     "    const uint64_t sp = ctx->gpr[1], lr = ctx->lr;\n",
+     "    vm_write64(sp - 0xB0, sp); ctx->gpr[1] = sp - 0xB0;\n",
+     "    ctx->gpr[3] = heap; ctx->gpr[4] = size; ctx->gpr[5] = align;\n",
+     "    ctx->lr = 0x00033B5C; func_00AC9FF0(ctx); DRAIN_TRAMPOLINE(ctx);\n",
+     "    const uint32_t out = (uint32_t)ctx->gpr[3];\n",
+     "    ps3_lwmutex_unlock_direct(ctx, lk + 8);\n",
+     "    ctx->gpr[1] = sp; ctx->lr = lr;\n",
+     "    ctx->gpr[3] = out;\n",
+     "}\n",
+     "\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 10859,
+    "count": 1,
+    "insert": [
+     "static void func_000353A8_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "9a0817b1ccad175452c04fce64abad731dce95e24c950f6a9088b8759fa99d4a"
+   },
+   {
+    "index": 10910,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "\n",
+     "void func_000353A8(ppu_context* ctx) {\n",
+     "    PPU_MM_SNAP\n",
+     "    const uint32_t heap = (uint32_t)ctx->gpr[3], lk = heap + 0x40;\n",
+     "    if (!desnx_heap_lock_known(lk)) { func_000353A8_lifted(ctx); return; }\n",
+     "    if (ps3_lwmutex_lock_direct(ctx, lk + 8) != 0) { func_000353A8_lifted(ctx); return; }\n",
+     "    const uint32_t ptr = (uint32_t)ctx->gpr[4];\n",
+     "    const uint64_t sp = ctx->gpr[1], lr = ctx->lr;\n",
+     "    vm_write64(sp - 0xA0, sp); ctx->gpr[1] = sp - 0xA0;\n",
+     "    ctx->gpr[3] = heap; ctx->gpr[4] = ptr;\n",
+     "    ctx->lr = 0x00035408; func_00ACA740(ctx); DRAIN_TRAMPOLINE(ctx);\n",
+     "    ps3_lwmutex_unlock_direct(ctx, lk + 8);\n",
+     "    ctx->gpr[1] = sp; ctx->lr = lr;\n",
+     "    ctx->gpr[3] = 0;\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_013.cpp": {
+  "before": "68fa65081ae88a54e6316e7e7efd641ec22d58dcd905a5e84c78bb4432d4c9b7",
+  "after": "aedea46f9c1b0446f26ec193de217adb3b9c90178855528c9895c8cc26225f94",
+  "edits": [
+   {
+    "index": 15869,
+    "count": 1,
+    "insert": [
+     "static void func_0006CAB8_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "5e74567e09b7980c7d4431fd17f4faeca64f4d47b44bdb2b444d85b8d3df2ecf"
+   },
+   {
+    "index": 15900,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_0006CAB8(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0006CAB8(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0006CAB8(ctx)) return;\n",
+     "    func_0006CAB8_lifted(ctx);\n",
+     "    desnx_nat_post(0x0006CAB8u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 15989,
+    "count": 1,
+    "insert": [
+     "static void func_0006CC38_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "9b97302b7d8df0df0f41ba6b0876faef617780fa54ac104008c65c0f42ce8ad0"
+   },
+   {
+    "index": 16410,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_0006CC38(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0006CC38(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0006CC38(ctx)) return;\n",
+     "    func_0006CC38_lifted(ctx);\n",
+     "    desnx_nat_post(0x0006CC38u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 16417,
+    "count": 1,
+    "insert": [
+     "static void func_0006D250_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "2d0ed77ecf6d975febc238eea93a470427aa2c1e0142dd898c6c10014652696e"
+   },
+   {
+    "index": 16547,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_0006D250(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0006D250(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0006D250(ctx)) return;\n",
+     "    func_0006D250_lifted(ctx);\n",
+     "    desnx_nat_post(0x0006D250u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 16554,
+    "count": 1,
+    "insert": [
+     "static void func_0006D428_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "a1027a2cef421fbd31b8dbf38b3cdbd2106abd428b2af4c3d88543cd9ea9b7e1"
+   },
+   {
+    "index": 16587,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_0006D428(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0006D428(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0006D428(ctx)) return;\n",
+     "    func_0006D428_lifted(ctx);\n",
+     "    desnx_nat_post(0x0006D428u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 16588,
+    "count": 1,
+    "insert": [
+     "static void func_0006D498_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "97ff8c65139702d16e50bfe9faf9a7d97a9d635804a9c828a213958fba969084"
+   },
+   {
+    "index": 16619,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_0006D498(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0006D498(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0006D498(ctx)) return;\n",
+     "    func_0006D498_lifted(ctx);\n",
+     "    desnx_nat_post(0x0006D498u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 16620,
+    "count": 1,
+    "insert": [
+     "static void func_0006D500_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "029bf489871f977d32b6ca7ad6397bc803f11d8396413e04d4ed93591ce4f6f3"
+   },
+   {
+    "index": 16651,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_0006D500(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0006D500(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0006D500(ctx)) return;\n",
+     "    func_0006D500_lifted(ctx);\n",
+     "    desnx_nat_post(0x0006D500u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 16652,
+    "count": 1,
+    "insert": [
+     "static void func_0006D568_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "09f12bf2b439b6274ad2e244b8b8b298e8401fd39f5dbc43211602d1b61b0a4c"
+   },
+   {
+    "index": 16683,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_0006D568(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0006D568(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0006D568(ctx)) return;\n",
+     "    func_0006D568_lifted(ctx);\n",
+     "    desnx_nat_post(0x0006D568u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 16684,
+    "count": 1,
+    "insert": [
+     "static void func_0006D5D0_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "788ab8860aabf27a906f0d4ecf0c37cf8168afd3792e5c794b4b8c25755b6fd9"
+   },
+   {
+    "index": 16715,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_0006D5D0(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0006D5D0(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0006D5D0(ctx)) return;\n",
+     "    func_0006D5D0_lifted(ctx);\n",
+     "    desnx_nat_post(0x0006D5D0u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 16821,
+    "count": 1,
+    "insert": [
+     "static void func_0006D768_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "837f8e0ec4f91d8520679908f4331425120c6d268c49c7d2e96def318309f890"
+   },
+   {
+    "index": 16918,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_0006D768(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0006D768(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0006D768(ctx)) return;\n",
+     "    func_0006D768_lifted(ctx);\n",
+     "    desnx_nat_post(0x0006D768u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 17098,
+    "count": 1,
+    "insert": [
+     "static void func_0006DB40_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "800bfe307de9840837576fb6184c90a9af7c81f81eb80ca083b8fc41bf89e8aa"
+   },
+   {
+    "index": 17199,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_0006DB40(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0006DB40(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0006DB40(ctx)) return;\n",
+     "    func_0006DB40_lifted(ctx);\n",
+     "    desnx_nat_post(0x0006DB40u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 17206,
+    "count": 1,
+    "insert": [
+     "static void func_0006DCC0_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "5e024eed73bcd1ccb74163f0ef6e29068df09390c1d096fe37b3366a73679dfa"
+   },
+   {
+    "index": 17303,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_0006DCC0(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0006DCC0(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0006DCC0(ctx)) return;\n",
+     "    func_0006DCC0_lifted(ctx);\n",
+     "    desnx_nat_post(0x0006DCC0u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 17310,
+    "count": 1,
+    "insert": [
+     "static void func_0006DE30_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "e87677df938c8659a6dee8d1f2a72c2b374e66fc0d76313fd27afa57e7b9bb1a"
+   },
+   {
+    "index": 17407,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_0006DE30(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0006DE30(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0006DE30(ctx)) return;\n",
+     "    func_0006DE30_lifted(ctx);\n",
+     "    desnx_nat_post(0x0006DE30u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 17900,
+    "count": 1,
+    "insert": [
+     "static void func_0006E600_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "2b65a152b1394ce62df814b239c09796a94909a93ce3d5ce3a72d768e3d0e1e7"
+   },
+   {
+    "index": 18041,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_0006E600(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0006E600(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0006E600(ctx)) return;\n",
+     "    func_0006E600_lifted(ctx);\n",
+     "    desnx_nat_post(0x0006E600u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 18048,
+    "count": 1,
+    "insert": [
+     "static void func_0006E808_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "72e8747db68b626b6317afef62fa7d409c2d16ef89cc2b1b815c1d554ea88dac"
+   },
+   {
+    "index": 18206,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_0006E808(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0006E808(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0006E808(ctx)) return;\n",
+     "    func_0006E808_lifted(ctx);\n",
+     "    desnx_nat_post(0x0006E808u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 18213,
+    "count": 1,
+    "insert": [
+     "static void func_0006EA30_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "cb44cd9cf9af29b36b45b7e64738b497c42cff629e3d8225243922fe7a87d2a9"
+   },
+   {
+    "index": 18425,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_0006EA30(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0006EA30(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0006EA30(ctx)) return;\n",
+     "    func_0006EA30_lifted(ctx);\n",
+     "    desnx_nat_post(0x0006EA30u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 18432,
+    "count": 1,
+    "insert": [
+     "static void func_0006ED48_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "71684b6d58f01a1a2a735583a84979463315a58737f922f3a9789dd315574bfa"
+   },
+   {
+    "index": 18750,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_0006ED48(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0006ED48(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0006ED48(ctx)) return;\n",
+     "    func_0006ED48_lifted(ctx);\n",
+     "    desnx_nat_post(0x0006ED48u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 33463,
+    "count": 1,
+    "insert": [
+     "static void func_0007AA60_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "5e08b1fd821db00acd4bbd67ea0d70de27f4653d6f3ed939a7e7adb8effab7bb"
+   },
+   {
+    "index": 34409,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_0007AA60(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0007AA60(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0007AA60(ctx)) return;\n",
+     "    func_0007AA60_lifted(ctx);\n",
+     "    desnx_nat_post(0x0007AA60u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 39879,
+    "count": 1,
+    "insert": [
+     "static void func_00080068_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "3c9d918572e7c9492d44cf469ffd0980207fbfbb8f36a47073a86975aadea85d"
+   },
+   {
+    "index": 40037,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_00080068(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_00080068(ppu_context* ctx) {\n",
+     "    if (desnx_nat_00080068(ctx)) return;\n",
+     "    func_00080068_lifted(ctx);\n",
+     "    desnx_nat_post(0x00080068u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 44467,
+    "count": 1,
+    "insert": [
+     "static void func_00083A90_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "e6c77b81078267f7d7a9ee7561f09857b9ccd0f2a272536f516eb896708233c7"
+   },
+   {
+    "index": 44763,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_00083A90(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_00083A90(ppu_context* ctx) {\n",
+     "    if (desnx_nat_00083A90(ctx)) return;\n",
+     "    func_00083A90_lifted(ctx);\n",
+     "    desnx_nat_post(0x00083A90u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_014.cpp": {
+  "before": "bac8065a878efd58ede7a5fb65fab80d8bf9c904a8dcf6a9f6fbcb0362966d28",
+  "after": "edc12d7e1a57147aa8d9145ab9db371ea4f309f16b57b203afd7040ed9c6b3b5",
+  "edits": [
+   {
+    "index": 42147,
+    "count": 1,
+    "insert": [
+     "static void func_000B8E88_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "569295a04ac2889deacd8a24987292ca0122ad1609f5d9473cbcce8224b7e56e"
+   },
+   {
+    "index": 42225,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_000B8E88(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_000B8E88(ppu_context* ctx) {\n",
+     "    if (desnx_nat_000B8E88(ctx)) return;\n",
+     "    func_000B8E88_lifted(ctx);\n",
+     "    desnx_nat_post(0x000B8E88u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 43372,
+    "count": 1,
+    "insert": [
+     "static void func_000B9ED8_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "f004ef60e270c559adb25c1581fdcfa4223afdbfd708f38ce7df0a381b48c6c8"
+   },
+   {
+    "index": 43787,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_000B9ED8(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_000B9ED8(ppu_context* ctx) {\n",
+     "    if (desnx_nat_000B9ED8(ctx)) return;\n",
+     "    func_000B9ED8_lifted(ctx);\n",
+     "    desnx_nat_post(0x000B9ED8u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 43788,
+    "count": 1,
+    "insert": [
+     "static void func_000BA498_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "77129675b46b986383a0c5827c2b17166b1da756b7b8e2d1429b019b4de7c7d6"
+   },
+   {
+    "index": 44605,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_000BA498(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_000BA498(ppu_context* ctx) {\n",
+     "    if (desnx_nat_000BA498(ctx)) return;\n",
+     "    func_000BA498_lifted(ctx);\n",
+     "    desnx_nat_post(0x000BA498u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_015.cpp": {
+  "before": "ca9b11a4a98c404a88b50e0ac016f8a94fe316dfd3bdc5b25c771618a21f921f",
+  "after": "b4650d11e9a5a130c83206ec3c86ba9d37093742e9dffc64f93c1b8e30c5a6b9",
+  "edits": [
+   {
+    "index": 0,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_cull_mesh(uint32_t sp, uint32_t context, uint32_t mesh);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 33459,
+    "count": 1,
+    "insert": [
+     "extern \"C\" int desnx_nat_000E5638(ppu_context* ctx);\n",
+     "static void func_000E5638_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "dbf40283bea0638c49ef38f32b9e805f731fca9d49474343aeb968ba30b8a981"
+   },
+   {
+    "index": 33639,
+    "count": 0,
+    "insert": [
+     "void func_000E5638(ppu_context* ctx) {\n",
+     "    if (desnx_nat_000E5638(ctx)) return;\n",
+     "    func_000E5638_lifted(ctx);\n",
+     "}\n",
+     "\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 46168,
+    "count": 1,
+    "insert": [
+     "static void func_000F0390_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "3ae42d1e15b0cd882337e241b73ee8d6df76e4f9ef4aad21ae70314d010eab4a"
+   },
+   {
+    "index": 46342,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_000F0390(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_000F0390(ppu_context* ctx) {\n",
+     "    if (desnx_nat_000F0390(ctx)) return;\n",
+     "    func_000F0390_lifted(ctx);\n",
+     "    desnx_nat_post(0x000F0390u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 49398,
+    "count": 1,
+    "insert": [
+     "static void func_000F2FD8_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "d1946abfa35198564af09d0a46132d81b0e5a8986e76ebf7b8cc3a8626793f65"
+   },
+   {
+    "index": 50818,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_000F2FD8(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_000F2FD8(ppu_context* ctx) {\n",
+     "    if (desnx_nat_000F2FD8(ctx)) return;\n",
+     "    func_000F2FD8_lifted(ctx);\n",
+     "    desnx_nat_post(0x000F2FD8u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 55964,
+    "count": 1,
+    "insert": [
+     "static void func_000F87F8_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "88ac36a4b44d78272f705058899766f16d315ab8ff2d4cde00025d68a31949e2"
+   },
+   {
+    "index": 56460,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_000F87F8(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_000F87F8(ppu_context* ctx) {\n",
+     "    if (desnx_nat_000F87F8(ctx)) return;\n",
+     "    func_000F87F8_lifted(ctx);\n",
+     "    desnx_nat_post(0x000F87F8u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 57173,
+    "count": 1,
+    "insert": [
+     "static void func_000F98C8_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "c335c3279e9925f76cb1b135512e6cc04c70720b513da7cd3ee884157437fede"
+   },
+   {
+    "index": 57354,
+    "count": 0,
+    "insert": [
+     "        if (desnx_cull_mesh((uint32_t)ctx->gpr[1], (uint32_t)ctx->gpr[24], (uint32_t)ctx->gpr[28])) goto loc_000F9AE0;\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 57777,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_000F98C8(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_000F98C8(ppu_context* ctx) {\n",
+     "    if (desnx_nat_000F98C8(ctx)) return;\n",
+     "    func_000F98C8_lifted(ctx);\n",
+     "    desnx_nat_post(0x000F98C8u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_016.cpp": {
+  "before": "95d67f9dedcee6ad1a87ba36e95ce92324ef32a079595627bfe8ea749c8294c7",
+  "after": "e66e89523fa11e085597afad362697d4297deb9f335b403d7759da4a12ab4da7",
+  "edits": [
+   {
+    "index": 6525,
+    "count": 1,
+    "insert": [
+     "static void func_001025E0_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "9c9bce258c275fc8cb5efa3173fcf01cc1f18a6bd1a9f6d357b6b87f710b7852"
+   },
+   {
+    "index": 6593,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_001025E0(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_001025E0(ppu_context* ctx) {\n",
+     "    if (desnx_nat_001025E0(ctx)) return;\n",
+     "    func_001025E0_lifted(ctx);\n",
+     "    desnx_nat_post(0x001025E0u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 6656,
+    "count": 1,
+    "insert": [
+     "static void func_00102758_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "36b7585f36ceb2e1b3c6664e21020c4a8c953dbfd05b4b7634590cd147fa7c89"
+   },
+   {
+    "index": 6693,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_00102758(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_00102758(ppu_context* ctx) {\n",
+     "    if (desnx_nat_00102758(ctx)) return;\n",
+     "    func_00102758_lifted(ctx);\n",
+     "    desnx_nat_post(0x00102758u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 9129,
+    "count": 1,
+    "insert": [
+     "static void func_00104840_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "de805cbcac9a2c8dd39395a75ab63894290c1f8cf5f695f98863d274d038105b"
+   },
+   {
+    "index": 9698,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_00104840(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_00104840(ppu_context* ctx) {\n",
+     "    if (desnx_nat_00104840(ctx)) return;\n",
+     "    func_00104840_lifted(ctx);\n",
+     "    desnx_nat_post(0x00104840u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 10556,
+    "count": 1,
+    "insert": [
+     "static void func_00105BE0_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "3c9291c1b7c6736488cf7a9babda7a3435b08ab672c482d6adf2a8f500ac44c8"
+   },
+   {
+    "index": 11748,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_00105BE0(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_00105BE0(ppu_context* ctx) {\n",
+     "    if (desnx_nat_00105BE0(ctx)) return;\n",
+     "    func_00105BE0_lifted(ctx);\n",
+     "    desnx_nat_post(0x00105BE0u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 12089,
+    "count": 1,
+    "insert": [
+     "extern \"C\" int desnx_nat_001070B8(ppu_context* ctx);\n",
+     "static void func_001070B8_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "da76f14c009cfe1eed7f878852bee503ee9223472e9dec81e1acfbf70105226d"
+   },
+   {
+    "index": 12226,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "\n",
+     "void func_001070B8(ppu_context* ctx) {\n",
+     "    if (desnx_nat_001070B8(ctx)) return;\n",
+     "    func_001070B8_lifted(ctx);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_020.cpp": {
+  "before": "e2475eb5b76a1ba526bb416878ffd0b11fcd35bb6286612cd694fc53cb89554e",
+  "after": "64e39d5863b56390c50b5368f868d36ab0988e7470b041faeae029710fa206a0",
+  "edits": [
+   {
+    "index": 8537,
+    "count": 0,
+    "insert": [
+     "extern \"C\" uint8_t desnx_havok_tasks(uint8_t asked);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 8539,
+    "count": 0,
+    "insert": [
+     "        vm_write8(ctx->gpr[3] + 0x6E, desnx_havok_tasks(vm_read8(ctx->gpr[3] + 0x6E)));\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 42713,
+    "count": 1,
+    "insert": [
+     "static void func_001F04F8_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "aad162fcb8d27af669052a7517b87e572402385256a7e115b08fa75be20233f7"
+   },
+   {
+    "index": 42830,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_001F04F8(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_001F04F8(ppu_context* ctx) {\n",
+     "    if (desnx_nat_001F04F8(ctx)) return;\n",
+     "    func_001F04F8_lifted(ctx);\n",
+     "    desnx_nat_post(0x001F04F8u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_021.cpp": {
+  "before": "1fbae2f06607017d021447e96a1edb0b872763b1264ec787641269aa4af3e511",
+  "after": "1e92cdb8c2b5c55a988e29b48eade2f467a9a31a222922d53b729a45f17feca1",
+  "edits": [
+   {
+    "index": 3,
+    "count": 0,
+    "insert": [
+     "#include <stdlib.h>\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 28853,
+    "count": 0,
+    "insert": [
+     "        /* BLES00932 0x00218CF8: DES_MOTION_BLUR=0 forces the fixed-vector path (equal). */\n",
+     "        { static int mb = -1; if (mb < 0) { const char* e = getenv(\"DES_MOTION_BLUR\"); mb = (e && e[0]=='1'); }\n",
+     "          if (!mb) ctx->cr |= 2u; }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 29317,
+    "count": 0,
+    "insert": [
+     "        /* BLES00932 0x00219364: DES_DOF=0 zeroes far/near strengths at r1+0xD8 and r1+0xE4. */\n",
+     "        { static int dof = -1; if (dof < 0) { const char* e = getenv(\"DES_DOF\"); dof = (e && e[0]=='1'); }\n",
+     "          if (!dof) { vm_write32(ctx->gpr[1] + 0xD8, 0); vm_write32(ctx->gpr[1] + 0xE4, 0); } }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_022.cpp": {
+  "before": "26002ee446d1a1e31a3f86238172d68eda0f2993b6d2711f7b12bc47cfd4db44",
+  "after": "078828f7fa8beba912b85be2d0998ce3aa8a8b174e7052ec04d04e74bdfb9c0a",
+  "edits": [
+   {
+    "index": 359,
+    "count": 0,
+    "insert": [
+     "/* desnx thread_patch.py: player */\n",
+     "extern \"C\" void desnx_chr_tasks(int what);\n",
+     "\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 30688,
+    "count": 0,
+    "insert": [
+     "        desnx_chr_tasks(4);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 31920,
+    "count": 0,
+    "insert": [
+     "        desnx_chr_tasks(3);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 31921,
+    "count": 0,
+    "insert": [
+     "        desnx_chr_tasks(0);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_023.cpp": {
+  "before": "940d8649607caeaf9ac00496a7b3ca9d17708fef31457bf8c0aa7a9d05f7ea33",
+  "after": "16c01c4a8b4a4bc9d072e5a65bd7c061260b17bba52630be7d9c3e0822cd66b2",
+  "edits": [
+   {
+    "index": 367,
+    "count": 0,
+    "insert": [
+     "/* desnx thread_patch.py: characters */\n",
+     "extern \"C\" void desnx_chr_tasks(int what);\n",
+     "\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 17602,
+    "count": 1,
+    "insert": [
+     "static void func_00276E40_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "288dbce61cbe9891c013d507bc805e0a66544767a1e3ac3466651a9427d30833"
+   },
+   {
+    "index": 17686,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_00276E40(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_00276E40(ppu_context* ctx) {\n",
+     "    if (desnx_nat_00276E40(ctx)) return;\n",
+     "    func_00276E40_lifted(ctx);\n",
+     "    desnx_nat_post(0x00276E40u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 22517,
+    "count": 1,
+    "insert": [
+     "static void func_0027B000_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "e0678d61568bd3a1897116a56ef67f7d8b0d9f83b3ce5eaccfba41c4186b2fbd"
+   },
+   {
+    "index": 22754,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_0027B000(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0027B000(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0027B000(ctx)) return;\n",
+     "    func_0027B000_lifted(ctx);\n",
+     "    desnx_nat_post(0x0027B000u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 37025,
+    "count": 1,
+    "insert": [
+     "static void func_00287C10_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "3e56de64df93714d20bfc84a3addbd635d887b9f290c55458834451a9b539658"
+   },
+   {
+    "index": 37142,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_00287C10(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_00287C10(ppu_context* ctx) {\n",
+     "    if (desnx_nat_00287C10(ctx)) return;\n",
+     "    func_00287C10_lifted(ctx);\n",
+     "    desnx_nat_post(0x00287C10u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 54926,
+    "count": 1,
+    "insert": [
+     "static void func_002975F0_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "f2493d63fcf89453cafd0396019add7c13681de2b5706b94eb974dc60c28c39d"
+   },
+   {
+    "index": 54968,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_002975F0(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_002975F0(ppu_context* ctx) {\n",
+     "    if (desnx_nat_002975F0(ctx)) return;\n",
+     "    func_002975F0_lifted(ctx);\n",
+     "    desnx_nat_post(0x002975F0u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 55070,
+    "count": 0,
+    "insert": [
+     "        desnx_chr_tasks(1);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 55071,
+    "count": 0,
+    "insert": [
+     "        desnx_chr_tasks(0);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 55073,
+    "count": 0,
+    "insert": [
+     "        desnx_chr_tasks(2);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 56472,
+    "count": 1,
+    "insert": [
+     "static void func_002989D0_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "33a4b2a8b859204818b03ab0f4f3b355dc13a05ec384e05fb6c25157c2c308eb"
+   },
+   {
+    "index": 56737,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_002989D0(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_002989D0(ppu_context* ctx) {\n",
+     "    if (desnx_nat_002989D0(ctx)) return;\n",
+     "    func_002989D0_lifted(ctx);\n",
+     "    desnx_nat_post(0x002989D0u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 57454,
+    "count": 0,
+    "insert": [
+     "        desnx_chr_tasks(1);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 57455,
+    "count": 0,
+    "insert": [
+     "        desnx_chr_tasks(0);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 57469,
+    "count": 0,
+    "insert": [
+     "        desnx_chr_tasks(2);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 57869,
+    "count": 1,
+    "insert": [
+     "static void func_00299CC8_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "139068daf254a06849a9f9157a4f8343bdf5534a595159d08fefddcd45b20117"
+   },
+   {
+    "index": 58071,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_00299CC8(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_00299CC8(ppu_context* ctx) {\n",
+     "    if (desnx_nat_00299CC8(ctx)) return;\n",
+     "    func_00299CC8_lifted(ctx);\n",
+     "    desnx_nat_post(0x00299CC8u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_024.cpp": {
+  "before": "ad4410248519180e35a8734ca22d07c41f210f209c0abdfcefb4b4a771881824",
+  "after": "f4a45307189f5688388b731f0ddadf03333f17d99c19cb6efc7674f552a48f2e",
+  "edits": [
+   {
+    "index": 9796,
+    "count": 1,
+    "insert": [
+     "static void func_002A6018_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "f451dd6c2377e6be3d9de402b62417a39d1607457e7d7bf5003a00b9bab79d40"
+   },
+   {
+    "index": 10825,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_002A6018(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_002A6018(ppu_context* ctx) {\n",
+     "    if (desnx_nat_002A6018(ctx)) return;\n",
+     "    func_002A6018_lifted(ctx);\n",
+     "    desnx_nat_post(0x002A6018u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_029.cpp": {
+  "before": "c63fb5743a176900a8cb5f1a20ca36d08bcee9ba1fea6e5d0f2efcfb85459a41",
+  "after": "941f4f6e6fec225099567758a0b879dab7fa25acc64fd1a826cc922731d38393",
+  "edits": [
+   {
+    "index": 50955,
+    "count": 1,
+    "insert": [
+     "static void func_003CB5D0_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "9ea19daba863549a0382d15d5d5a5e18e5d4756b631700f03e71f60ffca54c46"
+   },
+   {
+    "index": 51103,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_003CB5D0(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_003CB5D0(ppu_context* ctx) {\n",
+     "    if (desnx_nat_003CB5D0(ctx)) return;\n",
+     "    func_003CB5D0_lifted(ctx);\n",
+     "    desnx_nat_post(0x003CB5D0u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_040.cpp": {
+  "before": "682b8a78d879b9b1127f1087a92215cf25632e57f86b6bb1f5d057e5fd3dc57f",
+  "after": "6f4b5abbdaa953822c9d602350515ede234444c5c77dc27f455986719e4820d9",
+  "edits": [
+   {
+    "index": 10540,
+    "count": 1,
+    "insert": [
+     "extern \"C\" int desnx_nat_005E5BE8(ppu_context* ctx);\n",
+     "static void func_005E5BE8_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "e9c11d1297f03f7a8be4b6eff120ad5ec9c002bbb53cc93b989ff63867b87f1d"
+   },
+   {
+    "index": 10620,
+    "count": 0,
+    "insert": [
+     "void func_005E5BE8(ppu_context* ctx) {\n",
+     "    if (desnx_nat_005E5BE8(ctx)) return;\n",
+     "    func_005E5BE8_lifted(ctx);\n",
+     "}\n",
+     "\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 14192,
+    "count": 1,
+    "insert": [
+     "static void func_005E8AE0_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "1efd2f2bd3bb7ffaf47ff5fb12e2deb4965ddff357d837036159f3f433012d61"
+   },
+   {
+    "index": 14432,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_005E8AE0(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_005E8AE0(ppu_context* ctx) {\n",
+     "    if (desnx_nat_005E8AE0(ctx)) return;\n",
+     "    func_005E8AE0_lifted(ctx);\n",
+     "    desnx_nat_post(0x005E8AE0u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 21045,
+    "count": 1,
+    "insert": [
+     "static void func_005EE350_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "7be11ec6cf36b8ba807e70ea89ff1c6d93668daa8922643c943453353c9b1a16"
+   },
+   {
+    "index": 21384,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_005EE350(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_005EE350(ppu_context* ctx) {\n",
+     "    if (desnx_nat_005EE350(ctx)) return;\n",
+     "    func_005EE350_lifted(ctx);\n",
+     "    desnx_nat_post(0x005EE350u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 21660,
+    "count": 1,
+    "insert": [
+     "static void func_005EEC20_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "95ffb4f3fc14201973d46abfbb3b0414f12ffab2323d5d37bcd73b1e1b74d963"
+   },
+   {
+    "index": 21842,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_005EEC20(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_005EEC20(ppu_context* ctx) {\n",
+     "    if (desnx_nat_005EEC20(ctx)) return;\n",
+     "    func_005EEC20_lifted(ctx);\n",
+     "    desnx_nat_post(0x005EEC20u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_044.cpp": {
+  "before": "228720ce1bd06ca577e3ac9fbf9be13a517047e27d4d6b7c1ceb7cc6b8d448fc",
+  "after": "ed43705adb8ce3ad15929c217f7dee838ac02301221d3e8ef9cff19df6bd45bf",
+  "edits": [
+   {
+    "index": 60598,
+    "count": 1,
+    "insert": [
+     "static void func_006E0800_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "3ab51fb4856a118398b6127088ddb187d2a3d12635b40e7fad39b90c7e0f88c0"
+   },
+   {
+    "index": 60725,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_006E0800(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_006E0800(ppu_context* ctx) {\n",
+     "    if (desnx_nat_006E0800(ctx)) return;\n",
+     "    func_006E0800_lifted(ctx);\n",
+     "    desnx_nat_post(0x006E0800u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_045.cpp": {
+  "before": "2f001a1408e28eb3f42d9c8c34e73ec3ea59630fb1a69e36eeef5d9b3dfde1f4",
+  "after": "69371a267f525548780e27c40117d71b8578e52b34b054d0cef579020741734d",
+  "edits": [
+   {
+    "index": 2775,
+    "count": 1,
+    "insert": [
+     "static void func_006E4B28_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "f269b2b74312dbe5d70615edbc7b499294da3f0ba14f5351e0986478e5f34f69"
+   },
+   {
+    "index": 3195,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_006E4B28(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_006E4B28(ppu_context* ctx) {\n",
+     "    if (desnx_nat_006E4B28(ctx)) return;\n",
+     "    func_006E4B28_lifted(ctx);\n",
+     "    desnx_nat_post(0x006E4B28u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_056.cpp": {
+  "before": "d725f68c58347de43223d0551a20f1eca1c66e9a3d1ee78eeeadc0abca0aa036",
+  "after": "c3427a796882b34eac8f553a103d41ac09e696eb7d1b43a2711a2121b86873d1",
+  "edits": [
+   {
+    "index": 60433,
+    "count": 1,
+    "insert": [
+     "extern \"C\" int desnx_nat_009515D0(ppu_context* ctx);\n",
+     "static void func_009515D0_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "307b000a7b5d23646643d6d77fbe58069d1aa3b7a2a1689dcd25a2a1e912b7a4"
+   },
+   {
+    "index": 60523,
+    "count": 1,
+    "insert": [
+     "void func_009515D0(ppu_context* ctx) {\n",
+     "    if (desnx_nat_009515D0(ctx)) return;\n",
+     "    func_009515D0_lifted(ctx);\n",
+     "}\n",
+     "\n",
+     "extern \"C\" int desnx_nat_00951720(ppu_context* ctx);\n",
+     "static void func_00951720_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "6603234f9a8d8483e6588a63837999098100c6e699725a29606c2a5451b6b109"
+   },
+   {
+    "index": 60608,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "\n",
+     "void func_00951720(ppu_context* ctx) {\n",
+     "    if (desnx_nat_00951720(ctx)) return;\n",
+     "    func_00951720_lifted(ctx);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_061.cpp": {
+  "before": "c0a667f62a1ea97711dd0edf5f2d15eb43a5017b73f16722ef56dd3ff266e35d",
+  "after": "cb14a81f644f5c2fc4bd8edd848dd351221c948dc455c7a22759c0a80034bbe5",
+  "edits": [
+   {
+    "index": 40938,
+    "count": 1,
+    "insert": [
+     "extern \"C\" int desnx_nat_00A45190(ppu_context* ctx);\n",
+     "static void func_00A45190_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "7e4b621d9bb8d49e72ccb80694bba39fbf30b9044d7b1db0d064982fd7ecaa1a"
+   },
+   {
+    "index": 41144,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "\n",
+     "void func_00A45190(ppu_context* ctx) {\n",
+     "    if (desnx_nat_00A45190(ctx)) return;\n",
+     "    func_00A45190_lifted(ctx);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_074.cpp": {
+  "before": "df1e024d124fd3584a122856d3adeb85eef8240a704ee0034754e8d845ecb840",
+  "after": "8cc323aff80b9643150273710aa6a2a83ec6c906fe95ccec90d65f32956faad0",
+  "edits": [
+   {
+    "index": 61776,
+    "count": 1,
+    "insert": [
+     "static void func_00CF8A00_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "bcaf46e516e7bfecefcb667dbf7ed00db528b2ad52f864dc3eff6ecb56263b54"
+   },
+   {
+    "index": 62104,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_00CF8A00(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_00CF8A00(ppu_context* ctx) {\n",
+     "    if (desnx_nat_00CF8A00(ctx)) return;\n",
+     "    func_00CF8A00_lifted(ctx);\n",
+     "    desnx_nat_post(0x00CF8A00u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 62105,
+    "count": 1,
+    "insert": [
+     "static void func_00CF8E70_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "ae60ce40c35106c3d4c5a111a98c6ffa57794c67d193b6eb40411e5898865741"
+   },
+   {
+    "index": 62884,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_00CF8E70(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_00CF8E70(ppu_context* ctx) {\n",
+     "    if (desnx_nat_00CF8E70(ctx)) return;\n",
+     "    func_00CF8E70_lifted(ctx);\n",
+     "    desnx_nat_post(0x00CF8E70u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_075.cpp": {
+  "before": "30859f979c6b8cc2991ccadc0522f3c6caabd39d8b72d559ac412c1f1008d6be",
+  "after": "c6291f321d03a3770e9940e14a86f525ea6d9794d2d5696fb1d4f4bd86e92b11",
+  "edits": [
+   {
+    "index": 359,
+    "count": 1,
+    "insert": [
+     "static void func_00CFBB08_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "5bcaff044fb367228e8066298a1ad4cdc1683864dd7fedc63546ab9aadb83a24"
+   },
+   {
+    "index": 683,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_00CFBB08(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_00CFBB08(ppu_context* ctx) {\n",
+     "    if (desnx_nat_00CFBB08(ctx)) return;\n",
+     "    func_00CFBB08_lifted(ctx);\n",
+     "    desnx_nat_post(0x00CFBB08u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 4212,
+    "count": 1,
+    "insert": [
+     "static void func_00CFEED8_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "3dcb8e78e64060a097182fadf81e605940795e56941db49f6a2180e8d344db34"
+   },
+   {
+    "index": 4292,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_00CFEED8(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_00CFEED8(ppu_context* ctx) {\n",
+     "    if (desnx_nat_00CFEED8(ctx)) return;\n",
+     "    func_00CFEED8_lifted(ctx);\n",
+     "    desnx_nat_post(0x00CFEED8u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 5998,
+    "count": 1,
+    "insert": [
+     "static void func_00D006E8_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "a7dce1414a93b88463a42d12b43efa8cd5258c19fa4265deb4c79b8d8f2f1ebd"
+   },
+   {
+    "index": 6835,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_00D006E8(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_00D006E8(ppu_context* ctx) {\n",
+     "    if (desnx_nat_00D006E8(ctx)) return;\n",
+     "    func_00D006E8_lifted(ctx);\n",
+     "    desnx_nat_post(0x00D006E8u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_083.cpp": {
+  "before": "c6deff3213f6387862a66f4f26e65a03b9a244c20cb3befba8ba137db0f19dba",
+  "after": "2755a93d6b385566f392d742570cb556726438294338c8ff2787f0a83e4a1a0f",
+  "edits": [
+   {
+    "index": 60030,
+    "count": 1,
+    "insert": [
+     "static void func_00ECF0A0_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "40e875c9c30ee23d5e5f6e889014bff602062dbdb19a8b990271a0327e1dbf92"
+   },
+   {
+    "index": 60604,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_00ECF0A0(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_00ECF0A0(ppu_context* ctx) {\n",
+     "    if (desnx_nat_00ECF0A0(ctx)) return;\n",
+     "    func_00ECF0A0_lifted(ctx);\n",
+     "    desnx_nat_post(0x00ECF0A0u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_085.cpp": {
+  "before": "2ba38be1e939bafb0f52876530e8d2d13839b1622ad8df76d8a1766a84ffcb8b",
+  "after": "460a247c8b5b973d78c03bf92b693956ac2233cdc150dc98d4debecba7c0f83f",
+  "edits": [
+   {
+    "index": 37957,
+    "count": 1,
+    "insert": [
+     "static void func_00F21D10_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "24bb24dd21b37bd401ccadbdff34e80fbb16d7b2ae6453a107c163d3f4592d05"
+   },
+   {
+    "index": 38063,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_00F21D10(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_00F21D10(ppu_context* ctx) {\n",
+     "    if (desnx_nat_00F21D10(ctx)) return;\n",
+     "    func_00F21D10_lifted(ctx);\n",
+     "    desnx_nat_post(0x00F21D10u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_089.cpp": {
+  "before": "89964f86760c2e576d042402b4a885a1f5d735798fbf13ba949629358091cda3",
+  "after": "74ded9763cb1b468de49ac2d2e7eb76f239087aa713534481aa2089e30ce4b36",
+  "edits": [
+   {
+    "index": 46827,
+    "count": 1,
+    "insert": [
+     "static void func_00FFC738_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "9fffdaa938002961ca3bf14570b008fba2e3f780be79b6aa43343d59216b0f81"
+   },
+   {
+    "index": 46904,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_00FFC738(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_00FFC738(ppu_context* ctx) {\n",
+     "    if (desnx_nat_00FFC738(ctx)) return;\n",
+     "    func_00FFC738_lifted(ctx);\n",
+     "    desnx_nat_post(0x00FFC738u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_092.cpp": {
+  "before": "e24c06f03e738794e71f6de2f5459bd275bc442f9d32192a5779c0e730e13386",
+  "after": "78b558f047e4d9a46da3213e51441b7e9da12ce38b12d4e797755a0d139d74b6",
+  "edits": [
+   {
+    "index": 55933,
+    "count": 1,
+    "insert": [
+     "static void func_0109F848_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "01cf40eef337cb26adfae295b1e5acac76d38145b5ff630ed170767ec55c3a21"
+   },
+   {
+    "index": 55993,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_0109F848(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0109F848(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0109F848(ctx)) return;\n",
+     "    func_0109F848_lifted(ctx);\n",
+     "    desnx_nat_post(0x0109F848u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 56473,
+    "count": 1,
+    "insert": [
+     "static void func_0109FFB0_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "7a8aa5f6286825f91682358829fbe69bf15e803a1656b5444267c615f7858acc"
+   },
+   {
+    "index": 56533,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_0109FFB0(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0109FFB0(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0109FFB0(ctx)) return;\n",
+     "    func_0109FFB0_lifted(ctx);\n",
+     "    desnx_nat_post(0x0109FFB0u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 56903,
+    "count": 1,
+    "insert": [
+     "static void func_010A0610_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "c732a6862405c39e8d3d1235d8a8a116c81f7bbfbd02f8710c8216602cb874f1"
+   },
+   {
+    "index": 56944,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_010A0610(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_010A0610(ppu_context* ctx) {\n",
+     "    if (desnx_nat_010A0610(ctx)) return;\n",
+     "    func_010A0610_lifted(ctx);\n",
+     "    desnx_nat_post(0x010A0610u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 57384,
+    "count": 1,
+    "insert": [
+     "static void func_010A0CC8_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "aac4be6f1b52b0d2443d4b627b7ce2737e28c071db0540e2db9903bde6a9d3a0"
+   },
+   {
+    "index": 57420,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_010A0CC8(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_010A0CC8(ppu_context* ctx) {\n",
+     "    if (desnx_nat_010A0CC8(ctx)) return;\n",
+     "    func_010A0CC8_lifted(ctx);\n",
+     "    desnx_nat_post(0x010A0CC8u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 58101,
+    "count": 1,
+    "insert": [
+     "static void func_010A16A0_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "f44723937c70ba43fdf677534a532ae7e721ad4b5419098ea3b1bf9bf5024639"
+   },
+   {
+    "index": 58174,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_010A16A0(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_010A16A0(ppu_context* ctx) {\n",
+     "    if (desnx_nat_010A16A0(ctx)) return;\n",
+     "    func_010A16A0_lifted(ctx);\n",
+     "    desnx_nat_post(0x010A16A0u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 58860,
+    "count": 1,
+    "insert": [
+     "static void func_010A2118_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "91d1c192dd6075a345272f74833ad56ff585598dd35cf9dc6691c1ef2bf2dea3"
+   },
+   {
+    "index": 58909,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_010A2118(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_010A2118(ppu_context* ctx) {\n",
+     "    if (desnx_nat_010A2118(ctx)) return;\n",
+     "    func_010A2118_lifted(ctx);\n",
+     "    desnx_nat_post(0x010A2118u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 60043,
+    "count": 1,
+    "insert": [
+     "static void func_010A31C0_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "feb7501dfa003721bd492bf222753c683622eb43d406219f1b6c8fbd56b60b3d"
+   },
+   {
+    "index": 60179,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_010A31C0(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_010A31C0(ppu_context* ctx) {\n",
+     "    if (desnx_nat_010A31C0(ctx)) return;\n",
+     "    func_010A31C0_lifted(ctx);\n",
+     "    desnx_nat_post(0x010A31C0u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_093.cpp": {
+  "before": "0f564a88dccc00aa122814c5fc74d4bc6a9598e80dc7e2bdba7d218f0db1721e",
+  "after": "93f38cca95d1f77101cfabbab2f256ea55b6750d543a06a8766ab32c9f633056",
+  "edits": [
+   {
+    "index": 1558,
+    "count": 1,
+    "insert": [
+     "static void func_010A5A48_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "5de8171316c81cf17cf312b565e5c37be0bf5d2a38381f5ae342ccc3c4e073de"
+   },
+   {
+    "index": 1661,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_nat_010A5A48(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_010A5A48(ppu_context* ctx) {\n",
+     "    if (desnx_nat_010A5A48(ctx)) return;\n",
+     "    func_010A5A48_lifted(ctx);\n",
+     "    desnx_nat_post(0x010A5A48u);\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 1909,
+    "count": 1,
+    "insert": [
+     "static void func_010A5F40_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "c343542cb4f3cdbb2bb8757e69a5cc2916f211766385b2c5824deecd7aac2bd2"
+   },
+   {
+    "index": 2012,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_010A5F40(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_010A5F40(ppu_context* ctx) {\n",
+     "    if (desnx_nat_010A5F40(ctx)) return;\n",
+     "    func_010A5F40_lifted(ctx);\n",
+     "    desnx_nat_post(0x010A5F40u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_105.cpp": {
+  "before": "4ee7a357402f837db7e0dc74428d48dcb5c6802bce2456397de3c2a8037f7f92",
+  "after": "ea55071ee703ab27e785e6fb3f9f5b12c39e8ef9fba6a9b9591edb699d29f29f",
+  "edits": [
+   {
+    "index": 23433,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_ray_from(ppu_context* ctx);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 23550,
+    "count": 0,
+    "insert": [
+     "        if (desnx_ray_from(ctx)) goto loc_012383D0;\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 25966,
+    "count": 0,
+    "insert": [
+     "extern \"C\" int desnx_ray_axes(uint32_t axes, uint32_t bits, uint32_t n, uint32_t sp);\n",
+     "extern \"C\" int desnx_ray_cast(ppu_context* ctx);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 26115,
+    "count": 0,
+    "insert": [
+     "        ctx->gpr[26] = ctx->gpr[3];\n",
+     "        if (desnx_ray_cast(ctx)) goto loc_0123B238;\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 26135,
+    "count": 0,
+    "insert": [
+     "        if (desnx_ray_axes((uint32_t)ctx->gpr[0], (uint32_t)ctx->gpr[26], vm_read32((uint32_t)vm_read64(ctx->gpr[1] + 0x178) + 4u), (uint32_t)ctx->gpr[1])) goto loc_0123A85C;\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_106.cpp": {
+  "before": "4765875b654f7b710e0950245fd40950e6ebe796d9795a8b29b1268899da595c",
+  "after": "1cc10d6dca6bd29415937f57e1cb132758ddbd1a5b5534abfc299c2bf9264153",
+  "edits": [
+   {
+    "index": 30364,
+    "count": 1,
+    "insert": [
+     "static void func_012747C8_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "34e747be493ef37ce1fbd245a7a96f42f4262b7c21c1aab703d065b424e390d3"
+   },
+   {
+    "index": 32156,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_012747C8(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_012747C8(ppu_context* ctx) {\n",
+     "    if (desnx_nat_012747C8(ctx)) return;\n",
+     "    func_012747C8_lifted(ctx);\n",
+     "    desnx_nat_post(0x012747C8u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_109.cpp": {
+  "before": "bce454e44667948ce2ae829866c8876fac7cadb8d386642301721ec4fae4747d",
+  "after": "14d1c6a0743bd372e0123d63d2a57a09af20cceb48c95dcb5e9c0df6854b6226",
+  "edits": [
+   {
+    "index": 47416,
+    "count": 1,
+    "insert": [
+     "static void func_0131D570_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "a092c5163a143d8ba0c91d9008c28eeaaf718ef9c53743d3276d3de9b9247614"
+   },
+   {
+    "index": 47710,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_0131D570(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0131D570(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0131D570(ctx)) return;\n",
+     "    func_0131D570_lifted(ctx);\n",
+     "    desnx_nat_post(0x0131D570u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_114.cpp": {
+  "before": "c4c9c21d08c2a161ee7f6b7e425e1dd8f103cff4cda6351140abe4f412264f8b",
+  "after": "2e4d37cedfc930cc942a23cee17c055c84113634f44daeab97e45506699511aa",
+  "edits": [
+   {
+    "index": 55935,
+    "count": 1,
+    "insert": [
+     "static void func_01425130_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "a5e2b40e5ba69f133417886782e7131281a7264024e4a9bd30ba23b45ac7c07e"
+   },
+   {
+    "index": 56406,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_01425130(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_01425130(ppu_context* ctx) {\n",
+     "    if (desnx_nat_01425130(ctx)) return;\n",
+     "    func_01425130_lifted(ctx);\n",
+     "    desnx_nat_post(0x01425130u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_115.cpp": {
+  "before": "f5a31cd6998dd19da1ebd9b343697b5e4f6666f5715edf0e21da63e2e720cd56",
+  "after": "56a9db43942f27bf933b29d88894c1d5df03c6c010169d198bbf3fc492037489",
+  "edits": [
+   {
+    "index": 22408,
+    "count": 1,
+    "insert": [
+     "static void func_0143EA40_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "37af4ba32c180b05458d4c3d669fb2526cd47eb21eca8e7bd3d1896f28c3eaa1"
+   },
+   {
+    "index": 22839,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_0143EA40(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_0143EA40(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0143EA40(ctx)) return;\n",
+     "    func_0143EA40_lifted(ctx);\n",
+     "    desnx_nat_post(0x0143EA40u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_117.cpp": {
+  "before": "c032aef17b5dce85144391e98de6bb76a93b2a53cc358c24edd19c7f2f7c373b",
+  "after": "7ce809d8901bef8ac6356730b6184bbc86d33cd55b9a438626ec1db087eef30a",
+  "edits": [
+   {
+    "index": 16881,
+    "count": 0,
+    "insert": [
+     "/* desnx thread_patch.py */\n",
+     "extern \"C\" void desnx_fxhg_worker(uint32_t obj, uint32_t worker);\n",
+     "extern \"C\" uint32_t desnx_fxhg_worker_of(uint32_t obj);\n",
+     "static void func_014AAF18_body(ppu_context* ctx);\n",
+     "\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 16908,
+    "count": 0,
+    "insert": [
+     "        ctx->gpr[3] = desnx_fxhg_worker_of((uint32_t)ctx->gpr[28] - 0x120000u);\n",
+     "        if (ctx->gpr[3] != 0) goto loc_014A2858;\n",
+     "        ctx->gpr[3] = ctx->gpr[29];\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 16914,
+    "count": 0,
+    "insert": [
+     "        goto loc_014A2860;\n",
+     "loc_014A2858:\n",
+     "        ctx->lr = 0x014A285C; func_014AAF18_body(ctx); DRAIN_TRAMPOLINE(ctx);\n",
+     "loc_014A2860:\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 26250,
+    "count": 0,
+    "insert": [
+     "static void func_014AAF18_body(ppu_context* ctx) {\n",
+     "    PPU_MM_SNAP\n",
+     "        uint64_t _cs_22 = ctx->gpr[22];\n",
+     "        uint64_t _cs_23 = ctx->gpr[23];\n",
+     "        uint64_t _cs_24 = ctx->gpr[24];\n",
+     "        uint64_t _cs_25 = ctx->gpr[25];\n",
+     "        uint64_t _cs_26 = ctx->gpr[26];\n",
+     "        uint64_t _cs_27 = ctx->gpr[27];\n",
+     "        uint64_t _cs_28 = ctx->gpr[28];\n",
+     "        uint64_t _cs_29 = ctx->gpr[29];\n",
+     "        uint64_t _cs_30 = ctx->gpr[30];\n",
+     "        uint64_t _cs_31 = ctx->gpr[31];\n",
+     "        ctx->gpr[25] = ctx->gpr[3];\n",
+     "        ctx->gpr[22] = ctx->gpr[3];\n",
+     "        ctx->gpr[10] = vm_read32(ctx->gpr[25] + 0x4);\n",
+     "        ctx->gpr[29] = ppc_rldicl(ctx->gpr[10], 0, 32);\n",
+     "        ctx->gpr[9] = ctx->gpr[29] + (int64_t)(int32_t)((uint32_t)0x12 << 16);\n",
+     "        ctx->gpr[0] = vm_read8(ctx->gpr[9] + 0x2A60);\n",
+     "        ctx->gpr[11] = ctx->gpr[0] ^ 0x1;\n",
+     "        ctx->gpr[9] = ppc_rlw64(ctx->gpr[11], 2, 0, 29, 0, 0);\n",
+     "        ctx->gpr[9] = ctx->gpr[9] + (int64_t)(int32_t)((uint32_t)0x4 << 16);\n",
+     "        ctx->gpr[9] = ctx->gpr[9] + (int64_t)(0x6050);\n",
+     "        ctx->gpr[8] = (int64_t)(int32_t)ctx->gpr[9];\n",
+     "        ctx->gpr[0] = vm_read32((ctx->gpr[29] + ctx->gpr[8]));\n",
+     "        { int64_t a = (int32_t)ctx->gpr[0]; int64_t b = (int64_t)0; uint32_t cr_val = ((a < b) ? 8 : (a > b) ? 4 : 2) | ((ctx->xer >> 31) & 1u); ctx->cr = (ctx->cr & ~(0xFu << 0)) | (cr_val << 0); }\n",
+     "        if (((ctx->cr >> 1) & 1)) goto loc_014AB0A4;\n",
+     "        ctx->gpr[9] = ppc_rlw64(ctx->gpr[11], 13, 0, 18, 0, 0);\n",
+     "        ctx->gpr[11] = ppc_rlw64(ctx->gpr[11], 10, 0, 21, 0, 0);\n",
+     "        ctx->gpr[24] = (int64_t)(int32_t)((uint32_t)0x12 << 16);\n",
+     "        ctx->gpr[9] = ctx->gpr[9] - ctx->gpr[11];\n",
+     "        ctx->gpr[11] = ctx->gpr[11] + (int64_t)(int32_t)((uint32_t)0x2 << 16);\n",
+     "        ctx->gpr[9] = ctx->gpr[9] + (int64_t)(int32_t)((uint32_t)0x1 << 16);\n",
+     "        ctx->gpr[23] = ctx->gpr[8] | ctx->gpr[8];\n",
+     "        ctx->gpr[31] = ctx->gpr[9] + (int64_t)(0x6050);\n",
+     "        ctx->gpr[24] = ctx->gpr[24] | 0x2260;\n",
+     "        ctx->gpr[28] = ctx->gpr[11] + (int64_t)(-26544);\n",
+     "        ctx->gpr[26] = (int64_t)(int32_t)(0);\n",
+     "        ctx->gpr[27] = (int64_t)(int32_t)(0);\n",
+     "        /* nop */;\n",
+     "loc_014AB010:\n",
+     "        ctx->gpr[11] = (int64_t)(int32_t)ctx->gpr[28];\n",
+     "        ctx->gpr[9] = ctx->gpr[10] + ctx->gpr[31];\n",
+     "        ctx->gpr[5] = ctx->gpr[10] + ctx->gpr[24];\n",
+     "        ctx->gpr[9] = ppc_rldicl(ctx->gpr[9], 0, 32);\n",
+     "        ctx->gpr[5] = ppc_rldicl(ctx->gpr[5], 0, 32);\n",
+     "        { uint64_t ea = ((ctx->gpr[29] + ctx->gpr[11])) & ~0xFULL; vm_raw_ld16(&ctx->vr[2], ea); }\n",
+     "        ctx->gpr[3] = ctx->gpr[22] | ctx->gpr[22];\n",
+     "        ctx->gpr[28] = ctx->gpr[28] + (int64_t)(0x10);\n",
+     "        ctx->gpr[24] = ctx->gpr[24] + (int64_t)(0x20);\n",
+     "        ctx->gpr[31] = ctx->gpr[31] + (int64_t)(0x70);\n",
+     "        ctx->gpr[4] = ctx->gpr[26] * (uint64_t)(int64_t)(0x2C);\n",
+     "        ctx->gpr[4] = ctx->gpr[4] + (int64_t)(int32_t)((uint32_t)0x4 << 16);\n",
+     "        ctx->gpr[4] = ctx->gpr[4] + ctx->gpr[10];\n",
+     "        ctx->gpr[4] = ctx->gpr[4] + (int64_t)(0x6058);\n",
+     "        ctx->gpr[4] = ppc_rldicl(ctx->gpr[4], 0, 32);\n",
+     "        ctx->lr = 0x014AB050; func_014A6450(ctx); DRAIN_TRAMPOLINE(ctx);\n",
+     "        /* nop */;\n",
+     "        ctx->gpr[11] = ppc_rlw64(ctx->gpr[27], 2, 0, 29, 0, 0);\n",
+     "        ctx->gpr[11] = ctx->gpr[11] + (int64_t)(int32_t)((uint32_t)0x12 << 16);\n",
+     "        ctx->gpr[27] = ctx->gpr[27] + (int64_t)(1);\n",
+     "        ctx->gpr[8] = ctx->gpr[11] + (int64_t)(0x2050);\n",
+     "        ctx->gpr[11] = ctx->gpr[11] + (int64_t)(0x2150);\n",
+     "        ctx->gpr[8] = (int64_t)(int32_t)ctx->gpr[8];\n",
+     "        ctx->gpr[11] = (int64_t)(int32_t)ctx->gpr[11];\n",
+     "        ctx->gpr[10] = ctx->gpr[29] + ctx->gpr[8];\n",
+     "        vm_write32(ctx->gpr[10] + 0x8, ctx->gpr[3]);\n",
+     "        ctx->gpr[9] = vm_read32(ctx->gpr[25] + 0x4);\n",
+     "        ctx->gpr[9] = ctx->gpr[9] + ctx->gpr[11];\n",
+     "        vm_write32(ctx->gpr[9] + 0x8, ctx->gpr[26]);\n",
+     "        ctx->gpr[10] = vm_read32(ctx->gpr[25] + 0x4);\n",
+     "        ctx->gpr[29] = ppc_rldicl(ctx->gpr[10], 0, 32);\n",
+     "        ctx->gpr[8] = ctx->gpr[29] + ctx->gpr[8];\n",
+     "        ctx->gpr[0] = vm_read32((ctx->gpr[29] + ctx->gpr[23]));\n",
+     "        { uint64_t a = (uint32_t)ctx->gpr[0]; uint64_t b = (uint32_t)ctx->gpr[27]; uint32_t cr_val = ((a < b) ? 8 : (a > b) ? 4 : 2) | ((ctx->xer >> 31) & 1u); ctx->cr = (ctx->cr & ~(0xFu << 0)) | (cr_val << 0); }\n",
+     "        ctx->gpr[9] = vm_read32(ctx->gpr[8] + 0x8);\n",
+     "        ctx->gpr[26] = ctx->gpr[26] + ctx->gpr[9];\n",
+     "        if (((ctx->cr >> 2) & 1)) goto loc_014AB010;\n",
+     "loc_014AB0A4:\n",
+     "        ctx->gpr[22] = _cs_22;\n",
+     "        ctx->gpr[23] = _cs_23;\n",
+     "        ctx->gpr[24] = _cs_24;\n",
+     "        ctx->gpr[25] = _cs_25;\n",
+     "        ctx->gpr[26] = _cs_26;\n",
+     "        ctx->gpr[27] = _cs_27;\n",
+     "        ctx->gpr[28] = _cs_28;\n",
+     "        ctx->gpr[29] = _cs_29;\n",
+     "        ctx->gpr[30] = _cs_30;\n",
+     "        ctx->gpr[31] = _cs_31;\n",
+     "        return;\n",
+     "}\n",
+     "\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 26277,
+    "count": 0,
+    "insert": [
+     "        desnx_fxhg_worker((uint32_t)ctx->gpr[28], (uint32_t)ctx->gpr[25]);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 26394,
+    "count": 0,
+    "insert": [
+     "        desnx_fxhg_worker(0, 0);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_123.cpp": {
+  "before": "20ab38df7ce11bed2aa634c229c80f5937c0f74b9fae299b6dde9a5cdb8a7024",
+  "after": "4ab9cd49cdbb88240df03f8326dfe1d3a775960561a4a024ed152dda7c23646d",
+  "edits": [
+   {
+    "index": 38371,
+    "count": 1,
+    "insert": [
+     "static void func_015D9E30_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "6e4fe46e9ab2b58c92fe6f0b53aaae5df5dad2749cbb30aa6d52cf806afc2555"
+   },
+   {
+    "index": 51546,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "extern \"C\" int desnx_nat_015D9E30(ppu_context* ctx);\n",
+     "extern \"C\" void desnx_nat_post(uint32_t addr);\n",
+     "void func_015D9E30(ppu_context* ctx) {\n",
+     "    if (desnx_nat_015D9E30(ctx)) return;\n",
+     "    func_015D9E30_lifted(ctx);\n",
+     "    desnx_nat_post(0x015D9E30u);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "recompiled/ppu_recomp_126.cpp": {
+  "before": "6ba435430318e93a41b3fa11c92d21f054541ad5c9b6e24a2fdb3b4e30caf079",
+  "after": "02a0f64b497978f200e229d5ddf52a511876baa159c907e7596cb6e933dbfb64",
+  "edits": [
+   {
+    "index": 22907,
+    "count": 1,
+    "insert": [
+     "extern \"C\" int desnx_nat_0166800C(ppu_context* ctx);\n",
+     "static void func_0166800C_lifted(ppu_context* ctx) {\n"
+    ],
+    "removed_sha256": "090890d9a3edf9de3a22e110cbb5380d26b938623aa12d56096e6a4f63634760"
+   },
+   {
+    "index": 23310,
+    "count": 0,
+    "insert": [
+     "}\n",
+     "\n",
+     "void func_0166800C(ppu_context* ctx) {\n",
+     "    if (desnx_nat_0166800C(ctx)) return;\n",
+     "    func_0166800C_lifted(ctx);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "spu/spu_0000_at_01762380/spu_recomp.c": {
+  "before": "8ab4f395918331bb63050a5c36bf342611dc6505266629fd9c2c7996cbc3c204",
+  "after": "0ece0db6f8a864009d3d03f9440899b27a9bf6437643285be9a45b4becafc97f",
+  "edits": [
+   {
+    "index": 3,
+    "count": 0,
+    "insert": [
+     "void nx2_spu_h_hit(int);\n",
+     "int spu_hook_inflate_ls(spu_context* ctx);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 6596,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(10), spu_hook_inflate_ls(ctx))) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "spu/spu_0001_at_0176E300/spu_recomp.c": {
+  "before": "99df6d3ff58fd8425f4873e932fda3f262711a178be84a546341ef11d02c8700",
+  "after": "6ab06533d9c432a0641a2b2458241f73eb307e11d86787a4fc818fb74bbd8052",
+  "edits": [
+   {
+    "index": 3,
+    "count": 0,
+    "insert": [
+     "void nx2_spu_h_hit(int);\n",
+     "int spu_hook_ring_fetch(spu_context* ctx);\n",
+     "int spu_hook_ring_post(spu_context* ctx);\n",
+     "int spu_hook_state_diff(spu_context* ctx);\n",
+     "int spu_hook_entry_scan(spu_context* ctx);\n",
+     "int spu_hook_record_copy(spu_context* ctx);\n",
+     "int spu_hook_get_wait(spu_context* ctx);\n",
+     "int spu_hook_put_wait(spu_context* ctx);\n",
+     "int spu_hook_draw_6180(spu_context* ctx);\n",
+     "int spu_hook_draw_ca40(spu_context* ctx);\n",
+     "int spu_hook_draw_5400(spu_context* ctx);\n",
+     "int spu_hook_draw_8cb8(spu_context* ctx);\n",
+     "int spu_hook_draw_7d70(spu_context* ctx);\n",
+     "int spu_hook_draw_7140(spu_context* ctx);\n",
+     "int spu_hook_draw_6840(spu_context* ctx);\n",
+     "int spu_hook_draw_6b30(spu_context* ctx);\n",
+     "int spu_hook_draw_59c0(spu_context* ctx);\n",
+     "int spu_hook_draw_54b8(spu_context* ctx);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 1746,
+    "count": 0,
+    "insert": [
+     "\n",
+     "static void nx2_ring_lifted(spu_context* ctx)\n",
+     "{\n",
+     "        ctx->gpr[0] = spu_link(0x4734); { int32_t _si = (int32_t)ctx->image_id; ctx->host_depth++; spu_0001_at_0176E300_spu_func_0000C358(ctx); spu_drain_call(ctx, 0x4734); ctx->host_depth--; spu_img_restore(ctx, _si); }\n",
+     "        ctx->gpr[5] = spu_ls_read128(ctx, 0x13560);\n",
+     "        ctx->gpr[69] = spu_andi(ctx->gpr[5], 255);\n",
+     "        ctx->gpr[68] = spu_ai(ctx->gpr[69], -1);\n",
+     "        ctx->gpr[67] = spu_shli(ctx->gpr[68], 2);\n",
+     "        ctx->gpr[64] = spu_clgti(ctx->gpr[68], 36);\n",
+     "        ctx->gpr[66] = spu_a(ctx->gpr[84], ctx->gpr[67]);\n",
+     "        ctx->gpr[65] = spu_ls_read128(ctx, ctx->gpr[84]._u32[0] + ctx->gpr[67]._u32[0]);\n",
+     "        ctx->gpr[2] = spu_rotqby(ctx->gpr[65], ctx->gpr[66]);\n",
+     "        if (ctx->gpr[64]._u32[0] != 0) { SPU_DIRECT(ctx, 0x4804, spu_0001_at_0176E300_spu_func_00004804); }\n",
+     "        ctx->pc = ctx->gpr[2]._u32[0]; g_spu_trampoline_fn = spu_indirect_branch; return;\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 1747,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(0), spu_hook_ring_fetch(ctx))) { nx2_ring_lifted(ctx); return; }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 1854,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(1), spu_hook_ring_post(ctx))) goto nx2_after_post;\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 1858,
+    "count": 0,
+    "insert": [
+     "nx2_after_post:\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 2785,
+    "count": 0,
+    "insert": [
+     "        if (spu_hook_draw_5400(ctx)) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 2834,
+    "count": 0,
+    "insert": [
+     "        if (spu_hook_draw_54b8(ctx)) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 3193,
+    "count": 0,
+    "insert": [
+     "        if (spu_hook_draw_59c0(ctx)) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 3761,
+    "count": 0,
+    "insert": [
+     "        if (spu_hook_draw_6180(ctx)) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 4254,
+    "count": 0,
+    "insert": [
+     "        if (spu_hook_draw_6840(ctx)) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 4465,
+    "count": 0,
+    "insert": [
+     "        if (spu_hook_draw_6b30(ctx)) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 4904,
+    "count": 0,
+    "insert": [
+     "        if (spu_hook_draw_7140(ctx)) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 5068,
+    "count": 0,
+    "insert": [
+     "static void nx2_scan_end(spu_context* ctx)\n",
+     "{\n",
+     "        /* nop */;\n",
+     "        if (ctx->gpr[34]._u32[0] != 0) { SPU_DIRECT(ctx, 0x7160, spu_0001_at_0176E300_spu_func_00007160); }\n",
+     "        ctx->gpr[31] = spu_il(8);\n",
+     "        /* branch hint (ignored) */;\n",
+     "        ctx->gpr[42] = spu_ai(ctx->gpr[27], 8);\n",
+     "        ctx->gpr[39] = spu_cwd(ctx->gpr[27], 8);\n",
+     "        ctx->gpr[17] = spu_ilhu(0x4);\n",
+     "        ctx->gpr[74] = spu_ls_read128(ctx, ctx->gpr[27]._u32[0] + ctx->gpr[31]._u32[0]);\n",
+     "        ctx->gpr[43] = spu_il(4);\n",
+     "        ctx->gpr[17] = spu_iohl(ctx->gpr[17], 0x1FD8);\n",
+     "        ctx->gpr[48] = spu_il(1);\n",
+     "        ctx->gpr[51] = spu_rotqby(ctx->gpr[74], ctx->gpr[42]);\n",
+     "        ctx->gpr[35] = spu_ls_read128(ctx, ctx->gpr[51]._u32[0] + 0x0);\n",
+     "        ctx->gpr[70] = spu_cwd(ctx->gpr[51], 0);\n",
+     "        ctx->gpr[52] = spu_shufb(ctx->gpr[17], ctx->gpr[35], ctx->gpr[70]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[51]._u32[0] + 0x0, ctx->gpr[52]);\n",
+     "        ctx->gpr[50] = spu_ls_read128(ctx, ctx->gpr[27]._u32[0] + ctx->gpr[31]._u32[0]);\n",
+     "        ctx->gpr[44] = spu_rotqby(ctx->gpr[50], ctx->gpr[42]);\n",
+     "        ctx->gpr[47] = spu_ls_read128(ctx, ctx->gpr[44]._u32[0] + ctx->gpr[43]._u32[0]);\n",
+     "        ctx->gpr[49] = spu_cwd(ctx->gpr[44], 4);\n",
+     "        ctx->gpr[46] = spu_shufb(ctx->gpr[48], ctx->gpr[47], ctx->gpr[49]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[44]._u32[0] + ctx->gpr[43]._u32[0], ctx->gpr[46]);\n",
+     "        ctx->gpr[41] = spu_ls_read128(ctx, ctx->gpr[27]._u32[0] + ctx->gpr[31]._u32[0]);\n",
+     "        ctx->gpr[40] = spu_rotqby(ctx->gpr[41], ctx->gpr[42]);\n",
+     "        ctx->gpr[37] = spu_ai(ctx->gpr[40], 8);\n",
+     "        ctx->gpr[32] = spu_shufb(ctx->gpr[37], ctx->gpr[41], ctx->gpr[39]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[27]._u32[0] + ctx->gpr[31]._u32[0], ctx->gpr[32]);\n",
+     "        if (ctx->gpr[28]._u32[0] == 0) { SPU_RET(ctx); }\n",
+     "        /* nop */;\n",
+     "        { SPU_DIRECT(ctx, 0x7168, spu_0001_at_0176E300_spu_func_00007168); }\n",
+     "}\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 5069,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(9), spu_hook_entry_scan(ctx))) { nx2_scan_end(ctx); return; }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 5770,
+    "count": 0,
+    "insert": [
+     "        if (spu_hook_draw_7d70(ctx)) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 6803,
+    "count": 0,
+    "insert": [
+     "        if (spu_hook_draw_8cb8(ctx)) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 6917,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(8), spu_hook_state_diff(ctx))) { SPU_DIRECT(ctx, 0x8F60, spu_0001_at_0176E300_spu_func_00008F60); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 9828,
+    "count": 0,
+    "insert": [
+     "        (void)(nx2_spu_h_hit(7), spu_hook_record_copy(ctx));\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 10685,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(6), spu_hook_put_wait(ctx))) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 10797,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(6), spu_hook_get_wait(ctx))) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 11188,
+    "count": 0,
+    "insert": [
+     "        if (spu_hook_draw_ca40(ctx)) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 18622,
+    "count": 0,
+    "insert": [
+     "    if ((nx2_spu_h_hit(1), spu_hook_ring_post(ctx))) goto nx2_post_done;\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 18627,
+    "count": 0,
+    "insert": [
+     "nx2_post_done:\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 18642,
+    "count": 0,
+    "insert": [
+     "        { int nx2_rf = (nx2_spu_h_hit(0), spu_hook_ring_fetch(ctx)); if (nx2_rf) goto L_4730; }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 18763,
+    "count": 0,
+    "insert": [
+     "L_4730:\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 18912,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(6), spu_hook_put_wait(ctx))) { goto R_4734; }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "spu/spu_0004_at_0178ED00/spu_recomp.c": {
+  "before": "39044e8da8aa3d827cca004b3b94128b21b087d609a5fb46266c0152bbfeba16",
+  "after": "87e53b46e198ffc083f2024e8dac22573a9337b24930331c7901432de99ce07d",
+  "edits": [
+   {
+    "index": 3,
+    "count": 0,
+    "insert": [
+     "void nx2_spu_h_hit(int);\n",
+     "int spu_hook_fx_7b80(spu_context* ctx);\n",
+     "int spu_hook_fx_7440(spu_context* ctx);\n",
+     "int spu_hook_fx_8bc0(spu_context* ctx);\n",
+     "int spu_hook_fx_89f8(spu_context* ctx);\n",
+     "int spu_hook_fx_e230(spu_context* ctx);\n",
+     "int spu_hook_fx_e1d0(spu_context* ctx);\n",
+     "static void nx2_fx_from_f064(spu_context* ctx);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 5,
+    "count": 0,
+    "insert": [
+     "static void nx2_fx_from_913c(spu_context* ctx)\n",
+     "{\n",
+     "        if (ctx->gpr[101]._u32[0] == 0) { SPU_DIRECT(ctx, 0x81AC, spu_0004_at_0178ED00_spu_func_000081AC); }\n",
+     "        { SPU_DIRECT(ctx, 0x9140, spu_0004_at_0178ED00_spu_func_00009140); }\n",
+     "}\n",
+     "\n",
+     "static void nx2_fx_from_8b2c(spu_context* ctx)\n",
+     "{\n",
+     "        ctx->gpr[0] = spu_link(0x8B30); { int32_t _si = (int32_t)ctx->image_id; ctx->host_depth++; spu_0004_at_0178ED00_spu_func_00007440(ctx); spu_drain_call(ctx, 0x8B30); ctx->host_depth--; spu_img_restore(ctx, _si); }\n",
+     "        /* nop */;\n",
+     "        ctx->gpr[69] = spu_ls_read128(ctx, ctx->gpr[85]._u32[0] + ctx->gpr[83]._u32[0]);\n",
+     "        ctx->gpr[70] = spu_fma(ctx->gpr[82], ctx->gpr[3], ctx->gpr[81]);\n",
+     "        ctx->gpr[72] = spu_cwx(ctx->gpr[85], ctx->gpr[83]);\n",
+     "        ctx->gpr[68] = spu_shufb(ctx->gpr[70], ctx->gpr[69], ctx->gpr[72]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[85]._u32[0] + ctx->gpr[83]._u32[0], ctx->gpr[68]);\n",
+     "        { SPU_DIRECT(ctx, 0x8B48, spu_0004_at_0178ED00_spu_func_00008B48); }\n",
+     "}\n",
+     "\n",
+     "static void nx2_fx_from_e22c(spu_context* ctx)\n",
+     "{\n",
+     "        ctx->gpr[0] = spu_link(0xE230); { int32_t _si = (int32_t)ctx->image_id; ctx->host_depth++; spu_0004_at_0178ED00_spu_func_00007B80(ctx); spu_drain_call(ctx, 0xE230); ctx->host_depth--; spu_img_restore(ctx, _si); }\n",
+     "        if (spu_hook_fx_e230(ctx)) { nx2_fx_from_f064(ctx); return; }\n",
+     "        ctx->gpr[15] = spu_ila(0x10203);\n",
+     "        ctx->gpr[58] = spu_ls_read128(ctx, 0x122D0);\n",
+     "        ctx->gpr[79] = spu_ilhu(0x3EFF);\n",
+     "        ctx->gpr[71] = spu_ls_read128(ctx, 0x12310);\n",
+     "        ctx->gpr[75] = spu_ilhu(0x4000);\n",
+     "        ctx->gpr[13] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x130);\n",
+     "        ctx->gpr[79] = spu_iohl(ctx->gpr[79], 0xF800);\n",
+     "        ctx->gpr[30] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x140);\n",
+     "        ctx->gpr[44] = spu_fa(ctx->gpr[86], ctx->gpr[85]);\n",
+     "        ctx->gpr[5] = spu_ls_read128(ctx, 0x12320);\n",
+     "        ctx->gpr[46] = spu_fnms(ctx->gpr[75], ctx->gpr[79], ctx->gpr[105]);\n",
+     "        ctx->gpr[77] = spu_ls_read128(ctx, 0x122B0);\n",
+     "        ctx->gpr[75] = spu_il(0);\n",
+     "        ctx->gpr[55] = spu_shufb(ctx->gpr[110], ctx->gpr[110], ctx->gpr[58]);\n",
+     "        ctx->gpr[33] = spu_shli(ctx->gpr[87], 4);\n",
+     "        ctx->gpr[4] = spu_shufb(ctx->gpr[110], ctx->gpr[110], ctx->gpr[71]);\n",
+     "        ctx->gpr[84] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x150);\n",
+     "        ctx->gpr[62] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x160);\n",
+     "        ctx->gpr[78] = spu_fm(ctx->gpr[55], ctx->gpr[13]);\n",
+     "        ctx->gpr[42] = spu_shufb(ctx->gpr[108], ctx->gpr[108], ctx->gpr[58]);\n",
+     "        ctx->gpr[61] = spu_fm(ctx->gpr[4], ctx->gpr[30]);\n",
+     "        ctx->gpr[59] = spu_shufb(ctx->gpr[108], ctx->gpr[108], ctx->gpr[71]);\n",
+     "        ctx->gpr[70] = spu_fma(ctx->gpr[46], ctx->gpr[79], ctx->gpr[79]);\n",
+     "        ctx->gpr[81] = spu_shufb(ctx->gpr[110], ctx->gpr[110], ctx->gpr[5]);\n",
+     "        /* nop */;\n",
+     "        ctx->gpr[82] = spu_shufb(ctx->gpr[110], ctx->gpr[110], ctx->gpr[77]);\n",
+     "        ctx->gpr[32] = spu_fm(ctx->gpr[42], ctx->gpr[13]);\n",
+     "        ctx->gpr[31] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x200);\n",
+     "        ctx->gpr[28] = spu_fm(ctx->gpr[59], ctx->gpr[30]);\n",
+     "        ctx->gpr[40] = spu_shufb(ctx->gpr[108], ctx->gpr[108], ctx->gpr[5]);\n",
+     "        ctx->gpr[93] = spu_fma(ctx->gpr[81], ctx->gpr[84], ctx->gpr[78]);\n",
+     "        ctx->gpr[41] = spu_shufb(ctx->gpr[108], ctx->gpr[108], ctx->gpr[77]);\n",
+     "        ctx->gpr[14] = spu_fma(ctx->gpr[82], ctx->gpr[62], ctx->gpr[61]);\n",
+     "        ctx->gpr[23] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x30);\n",
+     "        ctx->gpr[43] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x1D0);\n",
+     "        ctx->gpr[60] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x230);\n",
+     "        ctx->gpr[57] = spu_fma(ctx->gpr[40], ctx->gpr[84], ctx->gpr[32]);\n",
+     "        ctx->gpr[18] = spu_ls_read128(ctx, ctx->gpr[31]._u32[0] + 0x10);\n",
+     "        ctx->gpr[12] = spu_fma(ctx->gpr[41], ctx->gpr[62], ctx->gpr[28]);\n",
+     "        ctx->gpr[90] = spu_ls_read128(ctx, ctx->gpr[31]._u32[0] + 0x0);\n",
+     "        ctx->gpr[28] = spu_il(0);\n",
+     "        ctx->gpr[83] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x230);\n",
+     "        ctx->gpr[96] = spu_fa(ctx->gpr[93], ctx->gpr[14]);\n",
+     "        ctx->gpr[67] = spu_shufb(ctx->gpr[85], ctx->gpr[85], ctx->gpr[15]);\n",
+     "        ctx->gpr[45] = spu_fm(ctx->gpr[43], ctx->gpr[23]);\n",
+     "        ctx->gpr[49] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x40);\n",
+     "        ctx->gpr[14] = spu_shl(ctx->gpr[94], ctx->gpr[94]);\n",
+     "        ctx->gpr[95] = spu_rotqbyi(ctx->gpr[60], 8);\n",
+     "        /* nop */;\n",
+     "        ctx->gpr[48] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x50);\n",
+     "        ctx->gpr[63] = spu_fa(ctx->gpr[57], ctx->gpr[12]);\n",
+     "        ctx->gpr[72] = spu_shufb(ctx->gpr[86], ctx->gpr[86], ctx->gpr[15]);\n",
+     "        ctx->gpr[12] = spu_il(0);\n",
+     "        ctx->gpr[25] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x60);\n",
+     "        ctx->gpr[54] = spu_fm(ctx->gpr[96], ctx->gpr[18]);\n",
+     "        ctx->gpr[31] = spu_ls_read128(ctx, 0x12280);\n",
+     "        ctx->gpr[92] = spu_fm(ctx->gpr[96], ctx->gpr[90]);\n",
+     "        ctx->gpr[26] = spu_rotqbyi(ctx->gpr[45], 8);\n",
+     "        ctx->gpr[6] = spu_fa(ctx->gpr[83], ctx->gpr[95]);\n",
+     "        ctx->gpr[47] = spu_ls_read128(ctx, 0x121F0);\n",
+     "        /* nop */;\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0xC0, ctx->gpr[30]);\n",
+     "        ctx->gpr[69] = spu_fm(ctx->gpr[63], ctx->gpr[18]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0x80, ctx->gpr[30]);\n",
+     "        ctx->gpr[3] = spu_fa(ctx->gpr[45], ctx->gpr[26]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0x100, ctx->gpr[30]);\n",
+     "        ctx->gpr[74] = spu_fm(ctx->gpr[63], ctx->gpr[90]);\n",
+     "        ctx->gpr[64] = spu_rotqbyi(ctx->gpr[54], 8);\n",
+     "        ctx->gpr[45] = spu_ilhu(0x4B00);\n",
+     "        ctx->gpr[2] = spu_rotqbyi(ctx->gpr[92], 8);\n",
+     "        ctx->gpr[26] = spu_ilhu(0x3F66);\n",
+     "        ctx->gpr[65] = spu_rotqbyi(ctx->gpr[6], 4);\n",
+     "        /* nop */;\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0x180, ctx->gpr[30]);\n",
+     "        ctx->gpr[19] = spu_fa(ctx->gpr[54], ctx->gpr[64]);\n",
+     "        ctx->gpr[9] = spu_rotqbyi(ctx->gpr[69], 8);\n",
+     "        ctx->gpr[11] = spu_fa(ctx->gpr[92], ctx->gpr[2]);\n",
+     "        ctx->gpr[17] = spu_rotqbyi(ctx->gpr[3], 4);\n",
+     "        ctx->gpr[20] = spu_fa(ctx->gpr[6], ctx->gpr[65]);\n",
+     "        ctx->gpr[66] = spu_rotqbyi(ctx->gpr[74], 8);\n",
+     "        ctx->gpr[92] = spu_il(24);\n",
+     "        ctx->gpr[81] = spu_ls_read128(ctx, 0x121E0);\n",
+     "        ctx->gpr[51] = spu_fa(ctx->gpr[69], ctx->gpr[9]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0xB0, ctx->gpr[13]);\n",
+     "        ctx->gpr[27] = spu_fa(ctx->gpr[3], ctx->gpr[17]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0x70, ctx->gpr[13]);\n",
+     "        ctx->gpr[56] = spu_fa(ctx->gpr[74], ctx->gpr[66]);\n",
+     "        ctx->gpr[34] = spu_rotqbyi(ctx->gpr[19], 4);\n",
+     "        ctx->gpr[26] = spu_iohl(ctx->gpr[26], 0x6905);\n",
+     "        ctx->gpr[91] = spu_rotqbyi(ctx->gpr[11], 4);\n",
+     "        ctx->gpr[99] = spu_fa(ctx->gpr[20], ctx->gpr[105]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0xF0, ctx->gpr[13]);\n",
+     "        ctx->gpr[20] = spu_ai(ctx->gpr[103], 24);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0x170, ctx->gpr[13]);\n",
+     "        ctx->gpr[89] = spu_fa(ctx->gpr[19], ctx->gpr[34]);\n",
+     "        ctx->gpr[88] = spu_rotqbyi(ctx->gpr[51], 4);\n",
+     "        ctx->gpr[36] = spu_fma(ctx->gpr[27], ctx->gpr[117], ctx->gpr[118]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0xD0, ctx->gpr[84]);\n",
+     "        ctx->gpr[73] = spu_fa(ctx->gpr[11], ctx->gpr[91]);\n",
+     "        ctx->gpr[7] = spu_rotqbyi(ctx->gpr[56], 4);\n",
+     "        /* nop */;\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0x90, ctx->gpr[84]);\n",
+     "        ctx->gpr[100] = spu_fa(ctx->gpr[51], ctx->gpr[88]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0x110, ctx->gpr[84]);\n",
+     "        ctx->gpr[50] = spu_fma(ctx->gpr[99], ctx->gpr[49], ctx->gpr[48]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0x190, ctx->gpr[84]);\n",
+     "        ctx->gpr[8] = spu_fm(ctx->gpr[89], ctx->gpr[67]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0xE0, ctx->gpr[62]);\n",
+     "        ctx->gpr[16] = spu_fcgt(ctx->gpr[12], ctx->gpr[36]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0xA0, ctx->gpr[62]);\n",
+     "        ctx->gpr[68] = spu_fa(ctx->gpr[56], ctx->gpr[7]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0x120, ctx->gpr[62]);\n",
+     "        ctx->gpr[38] = spu_selb(ctx->gpr[36], ctx->gpr[12], ctx->gpr[16]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0x1A0, ctx->gpr[62]);\n",
+     "        ctx->gpr[22] = spu_fm(ctx->gpr[73], ctx->gpr[72]);\n",
+     "        ctx->gpr[62] = spu_ls_read128(ctx, 0x12260);\n",
+     "        ctx->gpr[37] = spu_fm(ctx->gpr[100], ctx->gpr[67]);\n",
+     "        /* branch hint (ignored) */;\n",
+     "        ctx->gpr[24] = spu_fm(ctx->gpr[8], ctx->gpr[18]);\n",
+     "        ctx->gpr[29] = spu_ls_read128(ctx, 0x12250);\n",
+     "        ctx->gpr[35] = spu_fcgt(ctx->gpr[38], ctx->gpr[105]);\n",
+     "        ctx->gpr[69] = spu_ls_read128(ctx, ctx->gpr[103]._u32[0] + ctx->gpr[92]._u32[0]);\n",
+     "        ctx->gpr[21] = spu_fm(ctx->gpr[68], ctx->gpr[72]);\n",
+     "        ctx->gpr[82] = spu_cbd(ctx->gpr[103], 8);\n",
+     "        ctx->gpr[52] = spu_selb(ctx->gpr[38], ctx->gpr[105], ctx->gpr[35]);\n",
+     "        { SPU_DIRECT(ctx, 0xE424, spu_0004_at_0178ED00_spu_func_0000E424); }\n",
+     "}\n",
+     "\n",
+     "static void nx2_fx_from_e230(spu_context* ctx)\n",
+     "{\n",
+     "        ctx->gpr[15] = spu_ila(0x10203);\n",
+     "        ctx->gpr[58] = spu_ls_read128(ctx, 0x122D0);\n",
+     "        ctx->gpr[79] = spu_ilhu(0x3EFF);\n",
+     "        ctx->gpr[71] = spu_ls_read128(ctx, 0x12310);\n",
+     "        ctx->gpr[75] = spu_ilhu(0x4000);\n",
+     "        ctx->gpr[13] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x130);\n",
+     "        ctx->gpr[79] = spu_iohl(ctx->gpr[79], 0xF800);\n",
+     "        ctx->gpr[30] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x140);\n",
+     "        ctx->gpr[44] = spu_fa(ctx->gpr[86], ctx->gpr[85]);\n",
+     "        ctx->gpr[5] = spu_ls_read128(ctx, 0x12320);\n",
+     "        ctx->gpr[46] = spu_fnms(ctx->gpr[75], ctx->gpr[79], ctx->gpr[105]);\n",
+     "        ctx->gpr[77] = spu_ls_read128(ctx, 0x122B0);\n",
+     "        ctx->gpr[75] = spu_il(0);\n",
+     "        ctx->gpr[55] = spu_shufb(ctx->gpr[110], ctx->gpr[110], ctx->gpr[58]);\n",
+     "        ctx->gpr[33] = spu_shli(ctx->gpr[87], 4);\n",
+     "        ctx->gpr[4] = spu_shufb(ctx->gpr[110], ctx->gpr[110], ctx->gpr[71]);\n",
+     "        ctx->gpr[84] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x150);\n",
+     "        ctx->gpr[62] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x160);\n",
+     "        ctx->gpr[78] = spu_fm(ctx->gpr[55], ctx->gpr[13]);\n",
+     "        ctx->gpr[42] = spu_shufb(ctx->gpr[108], ctx->gpr[108], ctx->gpr[58]);\n",
+     "        ctx->gpr[61] = spu_fm(ctx->gpr[4], ctx->gpr[30]);\n",
+     "        ctx->gpr[59] = spu_shufb(ctx->gpr[108], ctx->gpr[108], ctx->gpr[71]);\n",
+     "        ctx->gpr[70] = spu_fma(ctx->gpr[46], ctx->gpr[79], ctx->gpr[79]);\n",
+     "        ctx->gpr[81] = spu_shufb(ctx->gpr[110], ctx->gpr[110], ctx->gpr[5]);\n",
+     "        /* nop */;\n",
+     "        ctx->gpr[82] = spu_shufb(ctx->gpr[110], ctx->gpr[110], ctx->gpr[77]);\n",
+     "        ctx->gpr[32] = spu_fm(ctx->gpr[42], ctx->gpr[13]);\n",
+     "        ctx->gpr[31] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x200);\n",
+     "        ctx->gpr[28] = spu_fm(ctx->gpr[59], ctx->gpr[30]);\n",
+     "        ctx->gpr[40] = spu_shufb(ctx->gpr[108], ctx->gpr[108], ctx->gpr[5]);\n",
+     "        ctx->gpr[93] = spu_fma(ctx->gpr[81], ctx->gpr[84], ctx->gpr[78]);\n",
+     "        ctx->gpr[41] = spu_shufb(ctx->gpr[108], ctx->gpr[108], ctx->gpr[77]);\n",
+     "        ctx->gpr[14] = spu_fma(ctx->gpr[82], ctx->gpr[62], ctx->gpr[61]);\n",
+     "        ctx->gpr[23] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x30);\n",
+     "        ctx->gpr[43] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x1D0);\n",
+     "        ctx->gpr[60] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x230);\n",
+     "        ctx->gpr[57] = spu_fma(ctx->gpr[40], ctx->gpr[84], ctx->gpr[32]);\n",
+     "        ctx->gpr[18] = spu_ls_read128(ctx, ctx->gpr[31]._u32[0] + 0x10);\n",
+     "        ctx->gpr[12] = spu_fma(ctx->gpr[41], ctx->gpr[62], ctx->gpr[28]);\n",
+     "        ctx->gpr[90] = spu_ls_read128(ctx, ctx->gpr[31]._u32[0] + 0x0);\n",
+     "        ctx->gpr[28] = spu_il(0);\n",
+     "        ctx->gpr[83] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x230);\n",
+     "        ctx->gpr[96] = spu_fa(ctx->gpr[93], ctx->gpr[14]);\n",
+     "        ctx->gpr[67] = spu_shufb(ctx->gpr[85], ctx->gpr[85], ctx->gpr[15]);\n",
+     "        ctx->gpr[45] = spu_fm(ctx->gpr[43], ctx->gpr[23]);\n",
+     "        ctx->gpr[49] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x40);\n",
+     "        ctx->gpr[14] = spu_shl(ctx->gpr[94], ctx->gpr[94]);\n",
+     "        ctx->gpr[95] = spu_rotqbyi(ctx->gpr[60], 8);\n",
+     "        /* nop */;\n",
+     "        ctx->gpr[48] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x50);\n",
+     "        ctx->gpr[63] = spu_fa(ctx->gpr[57], ctx->gpr[12]);\n",
+     "        ctx->gpr[72] = spu_shufb(ctx->gpr[86], ctx->gpr[86], ctx->gpr[15]);\n",
+     "        ctx->gpr[12] = spu_il(0);\n",
+     "        ctx->gpr[25] = spu_ls_read128(ctx, ctx->gpr[1]._u32[0] + 0x60);\n",
+     "        ctx->gpr[54] = spu_fm(ctx->gpr[96], ctx->gpr[18]);\n",
+     "        ctx->gpr[31] = spu_ls_read128(ctx, 0x12280);\n",
+     "        ctx->gpr[92] = spu_fm(ctx->gpr[96], ctx->gpr[90]);\n",
+     "        ctx->gpr[26] = spu_rotqbyi(ctx->gpr[45], 8);\n",
+     "        ctx->gpr[6] = spu_fa(ctx->gpr[83], ctx->gpr[95]);\n",
+     "        ctx->gpr[47] = spu_ls_read128(ctx, 0x121F0);\n",
+     "        /* nop */;\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0xC0, ctx->gpr[30]);\n",
+     "        ctx->gpr[69] = spu_fm(ctx->gpr[63], ctx->gpr[18]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0x80, ctx->gpr[30]);\n",
+     "        ctx->gpr[3] = spu_fa(ctx->gpr[45], ctx->gpr[26]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0x100, ctx->gpr[30]);\n",
+     "        ctx->gpr[74] = spu_fm(ctx->gpr[63], ctx->gpr[90]);\n",
+     "        ctx->gpr[64] = spu_rotqbyi(ctx->gpr[54], 8);\n",
+     "        ctx->gpr[45] = spu_ilhu(0x4B00);\n",
+     "        ctx->gpr[2] = spu_rotqbyi(ctx->gpr[92], 8);\n",
+     "        ctx->gpr[26] = spu_ilhu(0x3F66);\n",
+     "        ctx->gpr[65] = spu_rotqbyi(ctx->gpr[6], 4);\n",
+     "        /* nop */;\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0x180, ctx->gpr[30]);\n",
+     "        ctx->gpr[19] = spu_fa(ctx->gpr[54], ctx->gpr[64]);\n",
+     "        ctx->gpr[9] = spu_rotqbyi(ctx->gpr[69], 8);\n",
+     "        ctx->gpr[11] = spu_fa(ctx->gpr[92], ctx->gpr[2]);\n",
+     "        ctx->gpr[17] = spu_rotqbyi(ctx->gpr[3], 4);\n",
+     "        ctx->gpr[20] = spu_fa(ctx->gpr[6], ctx->gpr[65]);\n",
+     "        ctx->gpr[66] = spu_rotqbyi(ctx->gpr[74], 8);\n",
+     "        ctx->gpr[92] = spu_il(24);\n",
+     "        ctx->gpr[81] = spu_ls_read128(ctx, 0x121E0);\n",
+     "        ctx->gpr[51] = spu_fa(ctx->gpr[69], ctx->gpr[9]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0xB0, ctx->gpr[13]);\n",
+     "        ctx->gpr[27] = spu_fa(ctx->gpr[3], ctx->gpr[17]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0x70, ctx->gpr[13]);\n",
+     "        ctx->gpr[56] = spu_fa(ctx->gpr[74], ctx->gpr[66]);\n",
+     "        ctx->gpr[34] = spu_rotqbyi(ctx->gpr[19], 4);\n",
+     "        ctx->gpr[26] = spu_iohl(ctx->gpr[26], 0x6905);\n",
+     "        ctx->gpr[91] = spu_rotqbyi(ctx->gpr[11], 4);\n",
+     "        ctx->gpr[99] = spu_fa(ctx->gpr[20], ctx->gpr[105]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0xF0, ctx->gpr[13]);\n",
+     "        ctx->gpr[20] = spu_ai(ctx->gpr[103], 24);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0x170, ctx->gpr[13]);\n",
+     "        ctx->gpr[89] = spu_fa(ctx->gpr[19], ctx->gpr[34]);\n",
+     "        ctx->gpr[88] = spu_rotqbyi(ctx->gpr[51], 4);\n",
+     "        ctx->gpr[36] = spu_fma(ctx->gpr[27], ctx->gpr[117], ctx->gpr[118]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0xD0, ctx->gpr[84]);\n",
+     "        ctx->gpr[73] = spu_fa(ctx->gpr[11], ctx->gpr[91]);\n",
+     "        ctx->gpr[7] = spu_rotqbyi(ctx->gpr[56], 4);\n",
+     "        /* nop */;\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0x90, ctx->gpr[84]);\n",
+     "        ctx->gpr[100] = spu_fa(ctx->gpr[51], ctx->gpr[88]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0x110, ctx->gpr[84]);\n",
+     "        ctx->gpr[50] = spu_fma(ctx->gpr[99], ctx->gpr[49], ctx->gpr[48]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0x190, ctx->gpr[84]);\n",
+     "        ctx->gpr[8] = spu_fm(ctx->gpr[89], ctx->gpr[67]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0xE0, ctx->gpr[62]);\n",
+     "        ctx->gpr[16] = spu_fcgt(ctx->gpr[12], ctx->gpr[36]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0xA0, ctx->gpr[62]);\n",
+     "        ctx->gpr[68] = spu_fa(ctx->gpr[56], ctx->gpr[7]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0x120, ctx->gpr[62]);\n",
+     "        ctx->gpr[38] = spu_selb(ctx->gpr[36], ctx->gpr[12], ctx->gpr[16]);\n",
+     "        spu_ls_write128(ctx, ctx->gpr[1]._u32[0] + 0x1A0, ctx->gpr[62]);\n",
+     "        ctx->gpr[22] = spu_fm(ctx->gpr[73], ctx->gpr[72]);\n",
+     "        ctx->gpr[62] = spu_ls_read128(ctx, 0x12260);\n",
+     "        ctx->gpr[37] = spu_fm(ctx->gpr[100], ctx->gpr[67]);\n",
+     "        /* branch hint (ignored) */;\n",
+     "        ctx->gpr[24] = spu_fm(ctx->gpr[8], ctx->gpr[18]);\n",
+     "        ctx->gpr[29] = spu_ls_read128(ctx, 0x12250);\n",
+     "        ctx->gpr[35] = spu_fcgt(ctx->gpr[38], ctx->gpr[105]);\n",
+     "        ctx->gpr[69] = spu_ls_read128(ctx, ctx->gpr[103]._u32[0] + ctx->gpr[92]._u32[0]);\n",
+     "        ctx->gpr[21] = spu_fm(ctx->gpr[68], ctx->gpr[72]);\n",
+     "        ctx->gpr[82] = spu_cbd(ctx->gpr[103], 8);\n",
+     "        ctx->gpr[52] = spu_selb(ctx->gpr[38], ctx->gpr[105], ctx->gpr[35]);\n",
+     "        { SPU_DIRECT(ctx, 0xE424, spu_0004_at_0178ED00_spu_func_0000E424); }\n",
+     "}\n",
+     "\n",
+     "static void nx2_fx_from_f064(spu_context* ctx)\n",
+     "{\n",
+     "        if (ctx->gpr[104]._u32[0] == 0) { SPU_DIRECT(ctx, 0xC4E4, spu_0004_at_0178ED00_spu_func_0000C4E4); }\n",
+     "        { SPU_DIRECT(ctx, 0xF068, spu_0004_at_0178ED00_spu_func_0000F068); }\n",
+     "}\n",
+     "\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 5083,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(3), spu_hook_fx_7440(ctx))) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 5690,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(3), spu_hook_fx_7b80(ctx))) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 6792,
+    "count": 0,
+    "insert": [
+     "        switch (spu_hook_fx_89f8(ctx)) {\n",
+     "        case 1: nx2_fx_from_8b2c(ctx); return;\n",
+     "        case 2: { SPU_DIRECT(ctx, 0x8B48, spu_0004_at_0178ED00_spu_func_00008B48); }\n",
+     "        default: break;\n",
+     "        }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 6928,
+    "count": 0,
+    "insert": [
+     "        switch (spu_hook_fx_8bc0(ctx)) {\n",
+     "        case 1: nx2_fx_from_913c(ctx); return;\n",
+     "        case 2: { SPU_DIRECT(ctx, 0x9780, spu_0004_at_0178ED00_spu_func_00009780); }\n",
+     "        case 3: { SPU_DIRECT(ctx, 0x9734, spu_0004_at_0178ED00_spu_func_00009734); }\n",
+     "        default: break;\n",
+     "        }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 13686,
+    "count": 0,
+    "insert": [
+     "        if (spu_hook_fx_e1d0(ctx)) { nx2_fx_from_e22c(ctx); return; }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 13718,
+    "count": 0,
+    "insert": [
+     "        if (spu_hook_fx_e230(ctx)) { nx2_fx_from_f064(ctx); return; }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "spu/spu_0005_at_0179EE00/spu_recomp.c": {
+  "before": "95f64d3e7f9e0be5a55dcaa46fab9fce57f74ed483c97d0436afa6669e64ec3e",
+  "after": "eeae25285c9522c4817fb7ffb32907baaf2201b0fcd6c219579a354585125d09",
+  "edits": [
+   {
+    "index": 3,
+    "count": 0,
+    "insert": [
+     "void nx2_spu_h_hit(int);\n",
+     "int spu_hook_fx_7390(spu_context* ctx);\n",
+     "int spu_hook_fx_7a10(spu_context* ctx);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 5035,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(3), spu_hook_fx_7390(ctx))) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 5577,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(3), spu_hook_fx_7a10(ctx))) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "spu/spu_0009_at_0180E700/spu_recomp.c": {
+  "before": "05728c6cad896704d808c0109395e7921d3039b8b803e178e93776bc276b4e7e",
+  "after": "39a3e80318b543d40d4066cc095c4261dc7866038f0b5f5ca2bc0a451655f0d1",
+  "edits": [
+   {
+    "index": 3,
+    "count": 0,
+    "insert": [
+     "void nx2_spu_h_hit(int);\n",
+     "int spu_hook_anim_place(spu_context* ctx);\n",
+     "int spu_hook_anim_unpack(spu_context* ctx);\n",
+     "int spu_hook_anim_decode(spu_context* ctx);\n",
+     "int spu_hook_anim_unit(spu_context* ctx);\n",
+     "int spu_hook_anim_add(spu_context* ctx);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 3044,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(2), spu_hook_anim_add(ctx))) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 6759,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(2), spu_hook_anim_place(ctx))) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 7244,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(2), spu_hook_anim_decode(ctx))) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 8083,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(2), spu_hook_anim_unit(ctx))) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 10387,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(2), spu_hook_anim_unpack(ctx))) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "spu/spu_0010_at_0181A180/spu_recomp.c": {
+  "before": "3aac6228e1dd799788d9b5d7b26c7d9241a79cf4f8458929425b5eebad337fab",
+  "after": "afa4eafdd66583ff3ede660af1dd9ba676f2d3534e582f92eded17c094fa8759",
+  "edits": [
+   {
+    "index": 3,
+    "count": 0,
+    "insert": [
+     "void nx2_spu_h_hit(int);\n",
+     "int spu_hook_synth_dec(spu_context* ctx);\n",
+     "int spu_hook_synth_env1(spu_context* ctx);\n",
+     "int spu_hook_synth_env2(spu_context* ctx);\n",
+     "int spu_hook_synth_env3(spu_context* ctx);\n",
+     "int spu_hook_synth_env4(spu_context* ctx);\n",
+     "int spu_hook_synth_fill(spu_context* ctx);\n",
+     "int spu_hook_synth_gain(spu_context* ctx);\n",
+     "int spu_hook_synth_lvl(spu_context* ctx);\n",
+     "int spu_hook_synth_out(spu_context* ctx);\n",
+     "int spu_hook_synth_pan(spu_context* ctx);\n",
+     "int spu_hook_synth_reg(spu_context* ctx);\n",
+     "int spu_hook_synth_render(spu_context* ctx);\n",
+     "int spu_hook_synth_resample(spu_context* ctx);\n",
+     "int spu_hook_synth_sumadd(spu_context* ctx);\n",
+     "int spu_hook_synth_sumclr(spu_context* ctx);\n",
+     "int spu_hook_synth_voice(spu_context* ctx);\n",
+     "int spu_hook_synth_vskip(spu_context* ctx);\n",
+     "int spu_hook_synth_wb(spu_context* ctx);\n",
+     "int spu_hook_synth_words(spu_context* ctx);\n",
+     "int spu_hook_synth_fx(spu_context* ctx);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 310,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(4), spu_hook_synth_dec(ctx))) { SPU_DIRECT(ctx, 0x9E8, spu_0010_at_0181A180_spu_func_000009E8); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 769,
+    "count": 0,
+    "insert": [
+     "        (void)(nx2_spu_h_hit(4), spu_hook_synth_fill(ctx));\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 980,
+    "count": 0,
+    "insert": [
+     "        (void)(nx2_spu_h_hit(4), spu_hook_synth_words(ctx));\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 1586,
+    "count": 0,
+    "insert": [
+     "        (void)(nx2_spu_h_hit(4), spu_hook_synth_resample(ctx));\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 2556,
+    "count": 0,
+    "insert": [
+     "        (void)(nx2_spu_h_hit(4), spu_hook_synth_env1(ctx));\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 2584,
+    "count": 0,
+    "insert": [
+     "        (void)(nx2_spu_h_hit(4), spu_hook_synth_env2(ctx));\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 2632,
+    "count": 0,
+    "insert": [
+     "        (void)(nx2_spu_h_hit(4), spu_hook_synth_env3(ctx));\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 2662,
+    "count": 0,
+    "insert": [
+     "        (void)(nx2_spu_h_hit(4), spu_hook_synth_env4(ctx));\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 3978,
+    "count": 0,
+    "insert": [
+     "        (void)(nx2_spu_h_hit(4), spu_hook_synth_gain(ctx));\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 7174,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(4), spu_hook_synth_reg(ctx))) { SPU_DIRECT(ctx, 0x5B78, spu_0010_at_0181A180_spu_func_00005B78); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 7738,
+    "count": 0,
+    "insert": [
+     "        (void)(nx2_spu_h_hit(4), spu_hook_synth_sumclr(ctx));\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 7771,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(4), spu_hook_synth_voice(ctx))) { SPU_DIRECT(ctx, 0x6408, spu_0010_at_0181A180_spu_func_00006408); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 7996,
+    "count": 0,
+    "insert": [
+     "        (void)(nx2_spu_h_hit(4), spu_hook_synth_pan(ctx));\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 8307,
+    "count": 0,
+    "insert": [
+     "        (void)(nx2_spu_h_hit(4), spu_hook_synth_sumadd(ctx));\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 8370,
+    "count": 0,
+    "insert": [
+     "        (void)(nx2_spu_h_hit(4), spu_hook_synth_out(ctx));\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 8948,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(4), spu_hook_synth_fx(ctx))) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 9290,
+    "count": 0,
+    "insert": [
+     "        (void)(nx2_spu_h_hit(4), spu_hook_synth_vskip(ctx));\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 9999,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(4), spu_hook_synth_render(ctx))) { SPU_DIRECT(ctx, 0x7F98, spu_0010_at_0181A180_spu_func_00007F98); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 10079,
+    "count": 0,
+    "insert": [
+     "        (void)(nx2_spu_h_hit(4), spu_hook_synth_wb(ctx));\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 10381,
+    "count": 0,
+    "insert": [
+     "        (void)(nx2_spu_h_hit(4), spu_hook_synth_lvl(ctx));\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "spu/spu_0011_at_01824780/spu_recomp.c": {
+  "before": "d55714f1fcc179124848720f21e554b1578802bb8ee25cc2d37f8dd848a01e57",
+  "after": "17784f696292cf756b2ed84e289b56966e7f2cf5f2d4e4615b3db529b9d83655",
+  "edits": [
+   {
+    "index": 3,
+    "count": 0,
+    "insert": [
+     "void nx2_spu_h_hit(int);\n",
+     "int spu_hook_mixer_ifft(spu_context* ctx);\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   {
+    "index": 2998,
+    "count": 0,
+    "insert": [
+     "        if ((nx2_spu_h_hit(5), spu_hook_mixer_ifft(ctx))) { SPU_RET(ctx); }\n"
+    ],
+    "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ }
+}
