@@ -40,8 +40,8 @@ for sub in ("recompiled", "spu"):
     for p in (out / sub).rglob("*"):
         if p.is_file() and p.suffix in (".c", ".cpp", ".h"):
             b = p.read_bytes()
-            if b"\r\n" in b:
-                p.write_bytes(b.replace(b"\r\n", b"\n"))
+            if bytes([13, 10]) in b:
+                p.write_bytes(b.replace(bytes([13, 10]), bytes([10])))
 env = dict(os.environ, GIT_CEILING_DIRECTORIES=str(root))
 subprocess.run(["git", "apply", "--whitespace=nowarn", "-p1", str(up / "patches/lifted-code-eu.patch")],
                cwd=out, check=True, env=env)
